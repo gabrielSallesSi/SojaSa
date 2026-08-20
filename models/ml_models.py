@@ -148,11 +148,11 @@ class ModeloRandomForest:
                 "max_features":    ["sqrt", "log2", 0.5],
             }
             gs = GridSearchCV(
-                RandomForestRegressor(random_state=42, n_jobs=-1),
+                RandomForestRegressor(random_state=42, n_jobs=1),
                 param_grid,
                 cv=cv_folds,
                 scoring="neg_root_mean_squared_error",
-                n_jobs=-1,
+                n_jobs=1,
                 refit=True,
                 verbose=0,
             )
@@ -215,7 +215,7 @@ class ModeloXGBoost:
                 n_iter=50,
                 cv=cv_folds,
                 scoring="neg_root_mean_squared_error",
-                n_jobs=-1,
+                n_jobs=1,
                 refit=True,
                 random_state=42,
                 verbose=0,
@@ -294,7 +294,7 @@ class ModeloMLP:
                 param_grid,
                 cv=cv_folds,
                 scoring="neg_root_mean_squared_error",
-                n_jobs=-1,
+                n_jobs=1,
                 refit=True,
                 verbose=0,
             )
