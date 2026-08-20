@@ -131,7 +131,7 @@ class ModeloRandomForest:
     NOME = "Random Forest"
 
     def __init__(self):
-        self.m  = RandomForestRegressor(n_estimators=200, random_state=42, n_jobs=1)
+        self.m  = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=1)
         self.fn = []
         self.treinado    = False
         self.best_params = {}
@@ -255,13 +255,13 @@ class ModeloMLP:
         self.pipeline = Pipeline([
             ("sc", StandardScaler()),
             ("m",  MLPRegressor(
-                hidden_layer_sizes=(128, 64, 32),
+                hidden_layer_sizes=(64, 32),
                 activation="relu",
                 solver="adam",
-                max_iter=1000,
+                max_iter=300,
                 early_stopping=True,
                 validation_fraction=0.15,
-                n_iter_no_change=20,
+                n_iter_no_change=15,
                 random_state=42,
             )),
         ])
@@ -342,12 +342,14 @@ def treinar_todos(X_train: np.ndarray, y_train: np.ndarray,
     Treina todos os modelos selecionados.
     tuning=True ativa GridSearchCV/RandomizedSearchCV (mais lento).
     """
-    import traceback
+    import traceback, time
     resultados = {}
 
     for nome in modelos_sel:
         if nome not in _CLS_MAP:
             continue
+        t0 = time.time()
+        print(f"[treinar_todos] iniciando '{nome}'...", flush=True)
         try:
             m = _CLS_MAP[nome]()
             m.treinar(X_train, y_train,
@@ -362,9 +364,10 @@ def treinar_todos(X_train: np.ndarray, y_train: np.ndarray,
                 "importancia": m.importancia_features(),
                 "best_params": getattr(m, "best_params", {}),
             }
+            print(f"[treinar_todos] '{nome}' concluído em {time.time()-t0:.1f}s", flush=True)
         except Exception as e:
             traceback.print_exc()
-            print(f"[ml_models] Erro no modelo '{nome}': {e}")
+            print(f"[ml_models] Erro no modelo '{nome}': {e}", flush=True)
 
     return resultados
 
@@ -384,12 +387,15 @@ def validacao_cruzada_folds(X: np.ndarray, y: np.ndarray,
         fold_erros_abs,                  # lista de arrays para boxplot
     }
     """
+    import time
     kf = KFold(n_splits=n_splits, shuffle=True, random_state=seed)
     resultado_cv = {}
 
     for nome in modelos_sel:
         if nome not in _CLS_MAP:
             continue
+        t0 = time.time()
+        print(f"[validacao_cruzada_folds] iniciando '{nome}' ({n_splits} folds)...", flush=True)
         fold_rmse, fold_mae, fold_r2, fold_erros_abs = [], [], [], []
 
         for tr_idx, te_idx in kf.split(X):
@@ -405,8 +411,9 @@ def validacao_cruzada_folds(X: np.ndarray, y: np.ndarray,
                 fold_mae.append(float(mean_absolute_error(yte, yp)))
                 fold_r2.append(float(r2_score(yte, yp)))
             except Exception as e:
-                print(f"[CV fold] {nome}: {e}")
+                print(f"[CV fold] {nome}: {e}", flush=True)
 
+        print(f"[validacao_cruzada_folds] '{nome}' concluído em {time.time()-t0:.1f}s", flush=True)
         nome_modelo = _CLS_MAP[nome].NOME
         resultado_cv[nome_modelo] = {
             "fold_rmse":      fold_rmse,

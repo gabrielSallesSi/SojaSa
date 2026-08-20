@@ -293,7 +293,7 @@ def treinar():
     test_size   = float(body.get("test_size", 0.2))
     seed        = int(body.get("seed", 42))
     tuning      = bool(body.get("tuning", False))
-    cv_folds    = int(body.get("cv_folds", 10))
+    cv_folds    = int(body.get("cv_folds", 5))
     STATE["test_size"] = test_size
     STATE["seed"]      = seed
     STATE["tuning"]    = tuning
