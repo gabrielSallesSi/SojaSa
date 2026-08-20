@@ -1,0 +1,78 @@
+﻿estacao_id,estacao_nome,latitude,longitude,ano,temp_media_anual_c,temp_max_media_anual_c,temp_min_media_anual_c,amplitude_termica_c,precipitacao_total_mm,umidade_relativa_media_pct,pet_anual_mm,indice_aridez,chuva_por_grau,produtividade_kg_ha,produtividade_sc_ha,fonte,url_fonte
+A011,Sao Simao,-18.96666666,-50.61666666,2014,24.31,31.26,18.97,12.3,839.2,64.8,1821.0,0.461,34.52,2400,40.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.96666666,-50.61666666,2015,24.94,32.06,19.68,12.4,971.6,66.6,1855.0,0.524,38.96,2580,43.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.96666666,-50.61666666,2016,24.15,31.59,18.86,12.7,775.4,63.5,1846.3,0.42,32.11,3120,52.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.96666666,-50.61666666,2017,24.34,31.33,19.48,11.8,1259.2,66.7,1789.4,0.704,51.73,3360,56.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.96666666,-50.61666666,2018,24.47,31.67,19.11,12.6,1198.6,65.6,1847.9,0.649,48.98,3480,58.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,,-18.969142,-50.633449,2019,25.18,,,,1219.8,62.0,,,48.44,3180,53.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.969142,-50.633449,2020,27.94,,,,398.2,53.6,,,14.25,3600,60.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.969142,-50.633449,2021,27.05,,,,618.8,53.8,,,22.88,3600,60.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.969142,-50.633449,2022,24.51,,,,1118.8,61.6,,,45.65,4200,70.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.969142,-50.633449,2023,25.09,,,,1188.8,64.2,,,47.38,3900,65.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A011,Sao Simao,-18.96916666,-50.63333333,2024,26.75,,,,485.2,71.8,,,18.14,3600,60.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.92388888,-51.71777777,2014,22.88,30.83,17.02,13.8,1671.0,71.4,1864.8,0.896,73.03,2710,45.2,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.92388888,-51.71777777,2015,23.33,31.29,17.63,13.7,1341.8,72.6,1875.2,0.716,57.51,2790,46.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.92388888,-51.71777777,2016,22.9,30.88,16.95,13.9,1535.2,70.3,1873.8,0.819,67.04,3097,51.6,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.92388888,-51.71777777,2017,23.47,31.09,17.32,13.8,1256.4,66.3,1889.1,0.665,53.53,3403,56.7,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.92388888,-51.71777777,2018,22.88,30.7,17.15,13.6,1485.6,71.6,1847.2,0.804,64.93,3567,59.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,,-17.923622,-51.717467,2019,22.98,,,,1108.4,72.8,,,48.23,3583,59.7,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.923622,-51.717467,2020,23.36,,,,1288.0,67.1,,,55.14,3533,58.9,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.923622,-51.717467,2021,22.84,,,,1267.0,67.9,,,55.47,3611,60.2,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.923622,-51.717467,2022,22.72,,,,938.2,69.3,,,41.29,3562,59.4,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.9236111,-51.71749999,2023,24.16,,,,1419.0,73.7,,,58.73,3817,63.6,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A016,Jatai,-17.9236111,-51.71749999,2024,23.62,,,,1777.2,70.3,,,75.24,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96666666,-51.81749999,2014,23.66,30.25,18.64,11.6,1315.4,64.5,1742.6,0.755,55.6,2745,45.8,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96666666,-51.81749999,2015,24.55,30.7,19.82,10.9,811.2,61.0,1723.2,0.471,33.04,2550,42.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96666666,-51.81749999,2016,23.94,30.9,18.67,12.2,1321.4,62.2,1800.6,0.734,55.2,3265,54.4,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96666666,-51.81749999,2017,23.74,30.69,18.67,12.0,1121.0,62.1,1776.5,0.631,47.22,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96666666,-51.81749999,2018,23.5,30.37,18.49,11.9,1750.8,65.7,1756.0,0.997,74.5,3565,59.4,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,,-16.966841,-51.817567,2019,24.07,,,,1076.8,63.7,,,44.74,3456,57.6,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96694443,-51.81749999,2020,24.09,,,,258.4,61.1,,,10.73,3465,57.8,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96694443,-51.81749999,2021,25.84,,,,564.2,60.8,,,21.83,3524,58.7,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96694443,-51.81749999,2022,23.46,,,,826.0,62.9,,,35.21,3108,51.8,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96694443,-51.81749999,2023,24.87,,,,335.4,66.5,,,13.49,3900,65.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A023,Caiaponia,-16.96694443,-51.81749999,2024,24.4,,,,1451.4,65.9,,,59.48,3240,54.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78583333,-50.98138888,2014,23.18,30.14,17.99,12.2,1214.0,63.0,1762.0,0.689,52.37,2650,44.2,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78583333,-50.98138888,2015,23.47,30.58,18.23,12.3,1430.2,67.0,1789.1,0.799,60.94,2340,39.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78583333,-50.98138888,2016,23.27,30.29,18.04,12.2,1356.8,66.0,1773.2,0.765,58.31,3210,53.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78583333,-50.98138888,2017,23.05,30.1,17.66,12.4,1633.6,64.6,1777.3,0.919,70.87,3490,58.2,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78583333,-50.98138888,2018,22.94,29.99,17.65,12.3,1315.2,66.4,1765.4,0.745,57.33,3510,58.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,,-17.785303,-50.964869,2019,23.61,,,,1108.2,62.8,,,46.94,3150,52.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.785303,-50.964869,2020,27.31,,,,71.8,63.2,,,2.63,3600,60.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78527777,-50.965,2021,23.02,,,,696.6,60.6,,,30.26,3450,57.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78527777,-50.965,2022,22.73,,,,1326.2,64.3,,,58.35,3900,65.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78527777,-50.965,2023,23.38,,,,1661.8,66.5,,,71.08,4043,67.4,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A025,Rio Verde,-17.78527777,-50.965,2024,23.78,,,,1460.8,73.9,,,61.43,3654,60.9,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.94583333,-50.42527777,2014,24.59,30.79,20.48,10.3,651.6,57.7,1679.0,0.388,26.5,2700,45.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.94583333,-50.42527777,2015,24.58,31.08,19.85,11.2,1273.6,65.5,1751.9,0.727,51.81,2220,37.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.94583333,-50.42527777,2016,24.61,31.33,19.49,11.8,1129.4,61.0,1800.1,0.627,45.89,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.94583333,-50.42527777,2017,24.15,30.59,19.7,10.9,1091.8,65.5,1707.7,0.639,45.21,3840,64.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.94583333,-50.42527777,2018,24.19,30.75,19.37,11.4,675.8,63.9,1747.3,0.387,27.94,3600,60.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,,-16.962536,-50.42545,2019,24.94,,,,1158.2,61.1,,,46.44,3720,62.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.962536,-50.42545,2020,24.61,,,,1509.6,60.8,,,61.34,3900,65.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.962536,-50.42545,2021,24.42,,,,1439.2,62.1,,,58.94,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.9625,-50.42555554,2022,24.76,,,,865.6,58.5,,,34.96,4200,70.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.9625,-50.42555554,2023,27.3,,,,434.0,60.2,,,15.9,3900,65.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A027,Parauna,-16.9625,-50.42555554,2024,25.03,,,,0.0,63.0,,,0.0,3000,50.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.15777777,-47.92638888,2014,23.09,28.83,18.47,10.4,1338.8,59.9,1623.5,0.825,57.98,3120,52.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.15777777,-47.92638888,2015,23.5,29.39,19.27,10.1,1188.8,61.9,1620.7,0.734,50.59,3120,52.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.15777777,-47.92638888,2016,23.54,29.62,18.84,10.8,1363.2,60.6,1674.3,0.814,57.91,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.15777777,-47.92638888,2017,23.05,28.82,18.53,10.3,1337.6,59.9,1616.4,0.828,58.03,3600,60.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.15777777,-47.92638888,2018,22.98,28.65,19.26,9.4,1406.6,64.6,1541.5,0.912,61.21,3900,65.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,,-18.154779,-47.927614,2019,23.63,,,,1109.8,59.7,,,46.97,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.154779,-47.927614,2020,23.18,,,,2090.2,60.5,,,90.17,3900,65.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.154779,-47.927614,2021,23.25,,,,1700.4,57.0,,,73.14,4000,66.7,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.154779,-47.927614,2022,22.98,,,,1615.8,59.1,,,70.31,4000,66.7,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.154779,-47.927614,2023,23.84,,,,1217.6,58.2,,,51.07,4000,66.7,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A034,Catalao,-18.154779,-47.927614,2024,23.95,,,,1819.6,59.0,,,75.97,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2014,23.73,30.41,18.71,11.7,875.8,67.7,1752.3,0.5,36.91,2130,35.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2015,24.88,31.97,19.44,12.5,1043.8,66.7,1863.6,0.56,41.95,2540,42.3,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2016,24.52,31.98,18.5,13.5,790.6,64.6,1916.7,0.412,32.24,3150,52.5,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2017,24.25,31.35,18.72,12.6,1167.0,64.7,1843.4,0.633,48.12,3350,55.8,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2018,24.22,31.53,18.53,13.0,1679.2,66.9,1868.9,0.898,69.33,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,,-18.409761,-49.192061,2019,24.83,,,,1530.4,65.2,,,61.64,2760,46.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.409761,-49.192061,2020,24.72,,,,1134.4,63.8,,,45.89,3375,56.2,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2021,26.34,,,,845.2,59.7,,,32.09,3600,60.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2022,24.02,,,,1435.0,65.3,,,59.74,4060,67.7,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2023,24.7,,,,1164.2,66.6,,,47.13,3700,61.7,INMET - dados horários agregados,https://bdmep.inmet.gov.br
+A035,Itumbiara,-18.40972222,-49.19194444,2024,25.0,,,,549.8,69.0,,,21.99,3300,55.0,INMET - dados horários agregados,https://bdmep.inmet.gov.br

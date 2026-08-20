@@ -1,0 +1,16 @@
+,KS_stat,KS_p,SW_stat,SW_p
+produtividade_kg_ha,0.038,0.2901,0.99,0.0002
+temp_media_anual_C,0.0972,0.0,0.8863,0.0
+temp_max_media_anual_C,0.1239,0.0,0.8509,0.0
+temp_min_media_anual_C,0.2007,0.0,0.7572,0.0
+amplitude_termica_C,0.0944,0.0,0.981,0.0
+precipitacao_total_mm,0.0739,0.0014,0.98,0.0
+umidade_relativa_media_pct,0.1384,0.0,0.8753,0.0
+pet_anual_mm,0.1488,0.0,0.8744,0.0
+etr_anual_mm,0.0965,0.0,0.946,0.0
+arm_final_mm,0.3092,0.0,0.5434,0.0
+def_hidrico_mm,0.1096,0.0,0.92,0.0
+exc_hidrico_mm,0.5202,0.0,0.0394,0.0
+razao_etr_pet,0.0973,0.0,0.9374,0.0
+indice_aridez,0.0746,0.0012,0.9748,0.0
+chuva_por_grau,0.0718,0.0021,0.9764,0.0

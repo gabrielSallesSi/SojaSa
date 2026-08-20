@@ -1,0 +1,15 @@
+Feature,R2,VIF
+temp_max_media_anual_C,0.9993,999.0
+temp_min_media_anual_C,0.9991,999.0
+precipitacao_total_mm,1.0,999.0
+def_hidrico_mm,1.0,999.0
+etr_anual_mm,1.0,999.0
+pet_anual_mm,1.0,999.0
+chuva_por_grau,0.9998,999.0
+indice_aridez,1.0,999.0
+razao_etr_pet,1.0,999.0
+temp_media_anual_C,0.9973,370.39
+amplitude_termica_C,0.9939,164.71
+arm_final_mm,0.766,4.27
+umidade_relativa_media_pct,0.7562,4.1
+exc_hidrico_mm,0.3224,1.48

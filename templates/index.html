@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Plataforma de previsão da produtividade da soja em Goiás com Machine Learning — UEG 2025/2026">
+  <meta name="author" content="Gabriel Sá da Silveira">
+  <title>SojaPredict GO — Machine Learning para Soja em Goiás</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌱 SojaPredict <span>GO</span></div>
+  <div class="nav-links">
+    <a href="#features">Recursos</a>
+    <a href="#modelos">Modelos</a>
+    <a href="#simulador">Simulador</a>
+    <a href="#regioes">Regiões</a>
+    <a href="#sobre">Sobre</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:.8rem;">
+    <button id="theme-toggle" aria-label="Alternar modo escuro" title="Alternar Dark / Light mode">
+      <div class="tt-track">
+        <span class="tt-sun">☀️</span>
+        <span class="tt-moon">🌙</span>
+      </div>
+      <div class="tt-thumb"></div>
+    </button>
+    <button class="nav-cta" onclick="window.open('http://localhost:8501','_blank')">🚀 Abrir Plataforma</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="badge-row reveal">
+    <span class="badge badge-green">🌿 Machine Learning</span>
+    <span class="badge badge-lime">📍 Goiás · Brasil</span>
+    <span class="badge badge-blue">🎓 Mestrado UEG 2025/2026</span>
+  </div>
+  <h1 class="reveal reveal-delay-1">
+    Preveja a Produtividade<br>da <span class="accent">Soja em Goiás</span><br>com IA
+  </h1>
+  <p class="reveal reveal-delay-2">
+    Plataforma de modelagem e previsão da produtividade da soja utilizando dados climáticos 
+    do INMET e algoritmos de Machine Learning — Ridge, Random Forest, XGBoost e MLP.
+  </p>
+  <div class="hero-btns reveal reveal-delay-3">
+    <button class="btn-primary" onclick="window.open('http://localhost:8501','_blank')">🚀 Abrir Plataforma Completa</button>
+    <button class="btn-outline" onclick="document.getElementById('simulador').scrollIntoView({behavior:'smooth'})">🔮 Testar simulador</button>
+  </div>
+  <div class="stats-row reveal reveal-delay-4">
+    <div class="stat-card"><div class="stat-val" id="cnt-registros">0</div><div class="stat-lbl">Registros</div></div>
+    <div class="stat-card"><div class="stat-val" id="cnt-municipios">0</div><div class="stat-lbl">Municípios</div></div>
+    <div class="stat-card"><div class="stat-val" id="cnt-modelos">0</div><div class="stat-lbl">Modelos ML</div></div>
+    <div class="stat-card"><div class="stat-val" id="cnt-safras">0</div><div class="stat-lbl">Safras</div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section section-canvas-wrap" id="features"><canvas class="sec-canvas" data-theme="light"></canvas>
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">✨ Recursos</div>
+      <h2 class="section-title">Tudo que você precisa<br>para analisar a safra</h2>
+      <p class="section-sub">Do carregamento dos dados à previsão interativa — tudo integrado em uma plataforma científica.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card reveal reveal-delay-1" style="--accent:#1A8C3E">
+        <div class="feat-icon" style="background:#EAF7EE">📦</div>
+        <div class="feat-title">Dados Integrados</div>
+        <div class="feat-desc">Coleta automática via APIs do IBGE/SIDRA, INMET e CONAB. Dados reais de 55 municípios produtores de Goiás, 2014–2025.</div>
+        <div class="feat-tags"><span class="chip">IBGE/PAM</span><span class="chip">INMET</span><span class="chip">CONAB</span></div>
+      </div>
+      <div class="feat-card reveal reveal-delay-2" style="--accent:#3B9EFF">
+        <div class="feat-icon" style="background:#EBF5FF">🔍</div>
+        <div class="feat-title">Análise Exploratória</div>
+        <div class="feat-desc">Distribuições, correlações, boxplots por região, matriz de Pearson e Spearman. Visualizações interativas com matplotlib e seaborn.</div>
+        <div class="feat-tags"><span class="chip">Correlações</span><span class="chip">Boxplot</span><span class="chip">Heatmap</span></div>
+      </div>
+      <div class="feat-card reveal reveal-delay-3" style="--accent:#FF6B2B">
+        <div class="feat-icon" style="background:#FFF3EE">🤖</div>
+        <div class="feat-title">4 Modelos de ML</div>
+        <div class="feat-desc">Ridge Regression, Random Forest, XGBoost e Rede Neural MLP treinados e comparados por MAE, RMSE e R² no conjunto de teste.</div>
+        <div class="feat-tags"><span class="chip">R²</span><span class="chip">MAE</span><span class="chip">RMSE</span></div>
+      </div>
+      <div class="feat-card reveal reveal-delay-1" style="--accent:#9B51E0">
+        <div class="feat-icon" style="background:#F5EEFF">📈</div>
+        <div class="feat-title">Análise Estatística</div>
+        <div class="feat-desc">Testes de Shapiro-Wilk nos resíduos, ANOVA entre modelos, correlações de Pearson e Spearman, Q-Q Plot e gráfico de resíduos vs. predito.</div>
+        <div class="feat-tags"><span class="chip">Shapiro-Wilk</span><span class="chip">ANOVA</span><span class="chip">Q-Q Plot</span></div>
+      </div>
+      <div class="feat-card reveal reveal-delay-2" style="--accent:#FFD600">
+        <div class="feat-icon" style="background:#FFFBEB">🔮</div>
+        <div class="feat-title">Simulador Interativo</div>
+        <div class="feat-desc">Insira os dados climáticos via sliders e obtenha a previsão de produtividade em kg/ha e sc/ha de todos os modelos simultaneamente.</div>
+        <div class="feat-tags"><span class="chip">Sliders</span><span class="chip">Tempo real</span><span class="chip">kg/ha · sc/ha</span></div>
+      </div>
+      <div class="feat-card reveal reveal-delay-3" style="--accent:#1A8C3E">
+        <div class="feat-icon" style="background:#EAF7EE">🗺️</div>
+        <div class="feat-title">Análise Regional</div>
+        <div class="feat-desc">Perfil climático e produtivo das 5 regiões de Goiás: Sudoeste, Leste, Sul, Centro e Norte. Evolução temporal e ranking por município.</div>
+        <div class="feat-tags"><span class="chip">5 Regiões</span><span class="chip">Sudoeste GO</span><span class="chip">Tendência</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELOS -->
+<section class="section models-section" id="modelos">
+  <div class="models-glow"></div>
+  <div class="section-inner">
+    <div class="reveal" style="color:var(--text)">
+      <div class="section-tag" style="background:rgba(45,191,90,.12);border-color:rgba(45,191,90,.25);color:var(--g3)">🤖 Tratamentos</div>
+      <h2 class="section-title" style="color:var(--text)">Quatro modelos.<br>Uma comparação científica.</h2>
+      <p class="section-sub" style="color:var(--text2)">Cada algoritmo treinado sob o mesmo protocolo e avaliado no mesmo conjunto de teste. Delineamento experimental DIC Fatorial.</p>
+    </div>
+    <div class="models-grid">
+      <div class="model-card reveal reveal-delay-1">
+        <div class="model-badge" style="background:rgba(59,158,255,.15);color:#3B9EFF">T1 · Ridge</div>
+        <div class="model-name">Regressão Linear Múltipla</div>
+        <div class="model-desc">Regularização L2 para controle de multicolinearidade entre variáveis climáticas. Modelo baseline interpretável.</div>
+        <div class="model-ref">Hastie, Tibshirani & Friedman (2009)</div>
+        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:#3B9EFF" data-target="45"></div></div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.450 no teste</div>
+      </div>
+      <div class="model-card reveal reveal-delay-2">
+        <div class="model-badge" style="background:rgba(45,191,90,.15);color:var(--g3)">T2 · RF</div>
+        <div class="model-name">Random Forest</div>
+        <div class="model-desc">Ensemble de 200 árvores com bagging. Robusto a outliers e capaz de capturar relações não-lineares entre clima e produtividade.</div>
+        <div class="model-ref">Breiman (2001)</div>
+        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--g3)" data-target="48.6"></div></div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.486 no teste 🏆</div>
+      </div>
+      <div class="model-card reveal reveal-delay-3">
+        <div class="model-badge" style="background:rgba(255,214,0,.12);color:var(--yellow)">T3 · XGB</div>
+        <div class="model-name">XGBoost</div>
+        <div class="model-desc">Gradient boosting com regularização L1/L2. Eficiência computacional superior e controle fino de overfitting com 200 estimadores.</div>
+        <div class="model-ref">Chen & Guestrin (2016)</div>
+        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--yellow)" data-target="46"></div></div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² ≈ 0.46 no teste</div>
+      </div>
+      <div class="model-card reveal reveal-delay-4">
+        <div class="model-badge" style="background:rgba(155,81,224,.12);color:var(--purple)">T4 · MLP</div>
+        <div class="model-name">Rede Neural MLP</div>
+        <div class="model-desc">Multilayer Perceptron com camadas 128–64–32, ativação ReLU e otimizador Adam. Modelo com maior capacidade de generalização não-linear.</div>
+        <div class="model-ref">Pedregosa et al. (2011)</div>
+        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--purple)" data-target="39.1"></div></div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.391 no teste</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DADOS -->
+<section class="section data-section section-canvas-wrap"><canvas class="sec-canvas" data-theme="light"></canvas>
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">📊 Dados reais</div>
+      <h2 class="section-title">Fontes oficiais.<br>Dados verificados.</h2>
+      <p class="section-sub">Todas as fontes de dados são públicas, oficiais e citáveis em publicações científicas.</p>
+    </div>
+    <div class="data-grid">
+      <div class="data-card reveal reveal-delay-1">
+        <div class="data-icon">🌾</div>
+        <div class="data-source">IBGE / SIDRA</div>
+        <div class="data-title">Produção Agrícola Municipal</div>
+        <div class="data-desc">Tabela 1612 — Variável 112 (Rendimento médio, kg/ha). <em>Glycine max</em> — municípios produtores de Goiás, 2014–2025.</div>
+      </div>
+      <div class="data-card reveal reveal-delay-2">
+        <div class="data-icon">🌡️</div>
+        <div class="data-source">INMET</div>
+        <div class="data-title">Normais Climatológicas</div>
+        <div class="data-desc">NC 1991–2020 para 5 estações automáticas de GO: Goiânia (A001), Anápolis (A041), Rio Verde (A043), Jataí (A046), Catalão (A002).</div>
+      </div>
+      <div class="data-card reveal reveal-delay-3">
+        <div class="data-icon">📋</div>
+        <div class="data-source">CONAB</div>
+        <div class="data-title">Levantamentos de Safra</div>
+        <div class="data-desc">Série histórica oficial de produção, área plantada e produtividade estadual. Safras 2013/14 a 2024/25 — referência principal para âncoras de produtividade.</div>
+      </div>
+      <div class="data-card reveal reveal-delay-1">
+        <div class="data-icon">📐</div>
+        <div class="data-source">Hargreaves-Samani (1985)</div>
+        <div class="data-title">Evapotranspiração Potencial</div>
+        <div class="data-desc">PET calculado a partir de temperatura máxima, mínima e radiação extraterrestre (Ra). Variável derivada essencial para o índice de aridez (P/PET).</div>
+      </div>
+      <div class="data-card reveal reveal-delay-2">
+        <div class="data-icon">🏛️</div>
+        <div class="data-source">SEAPA / GO</div>
+        <div class="data-title">Relatórios de Safra</div>
+        <div class="data-desc">Dados estaduais da Secretaria de Agricultura de Goiás, utilizados para validação regional dos fatores de produtividade por município.</div>
+      </div>
+      <div class="data-card reveal reveal-delay-3">
+        <div class="data-icon">🧮</div>
+        <div class="data-source">Dataset integrado</div>
+        <div class="data-title">9 Variáveis Preditoras</div>
+        <div class="data-desc">Temp. média, máx. e mín. (°C) · Amplitude térmica · Precipitação (mm) · Umidade (%) · PET (mm/ano) · Índice de aridez · Chuva/grau.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULADOR -->
+<section class="section sim-section" id="simulador">
+  <div class="section-inner">
+    <div class="reveal" style="color:var(--text)">
+      <div class="section-tag" style="background:rgba(45,191,90,.12);border-color:rgba(45,191,90,.25);color:var(--g3)">🔮 Simulador</div>
+      <h2 class="section-title" style="color:var(--text)">Estime a produtividade<br>em tempo real</h2>
+      <p class="section-sub" style="color:var(--text2)">Ajuste os parâmetros climáticos e veja a previsão calculada pelos 4 modelos instantaneamente.</p>
+    </div>
+    <div class="sim-card reveal">
+      <div class="sim-grid">
+        <div>
+          <span class="sim-label">🌡️ Temperatura média (°C) — <span class="sim-val" id="val-tm">23.5</span></span>
+          <input type="range" class="sim-slider" min="18" max="30" value="23.5" step="0.1" id="sl-tm">
+          <span class="sim-label">🌡️ Temperatura máxima média (°C) — <span class="sim-val" id="val-tx">29.0</span></span>
+          <input type="range" class="sim-slider" min="25" max="38" value="29.0" step="0.1" id="sl-tx">
+          <span class="sim-label">🌡️ Temperatura mínima média (°C) — <span class="sim-val" id="val-tn">17.5</span></span>
+          <input type="range" class="sim-slider" min="12" max="22" value="17.5" step="0.1" id="sl-tn">
+        </div>
+        <div>
+          <span class="sim-label">🌧️ Precipitação acumulada (mm/ano) — <span class="sim-val" id="val-p">1400</span></span>
+          <input type="range" class="sim-slider" min="600" max="2200" value="1400" step="10" id="sl-p">
+          <span class="sim-label">💧 Umidade relativa média (%) — <span class="sim-val" id="val-u">65.0</span></span>
+          <input type="range" class="sim-slider" min="45" max="90" value="65" step="0.5" id="sl-u">
+          <div style="margin-top:.8rem;background:rgba(255,255,255,.04);border-radius:12px;padding:.9rem;border:1px solid rgba(255,255,255,.07)">
+            <div style="font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem;">⚙️ Derivadas automáticas</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;text-align:center">
+              <div><div class="sim-val" id="d-amp" style="font-size:1.1rem">11.5</div><div style="font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Amplitude</div></div>
+              <div><div class="sim-val" id="d-pet" style="font-size:1.1rem">1847</div><div style="font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">PET mm</div></div>
+              <div><div class="sim-val" id="d-ia" style="font-size:1.1rem">0.758</div><div style="font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Aridez</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sim-results">
+        <div style="font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Estimativa de produtividade</div>
+        <div class="sim-result-row" id="sim-results-row">
+          <div class="sim-result-card"><div class="sim-result-val" id="r-ridge" style="color:#3B9EFF">3.223</div><div class="sim-result-lbl">Ridge kg/ha</div></div>
+          <div class="sim-result-card"><div class="sim-result-val" id="r-rf" style="color:var(--g3)">3.286</div><div class="sim-result-lbl">Random Forest</div></div>
+          <div class="sim-result-card"><div class="sim-result-val" id="r-xgb" style="color:var(--yellow)">3.310</div><div class="sim-result-lbl">XGBoost</div></div>
+          <div class="sim-result-card"><div class="sim-result-val" id="r-mlp" style="color:var(--purple)">3.602</div><div class="sim-result-lbl">MLP Neural</div></div>
+        </div>
+        <div style="margin-top:1rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem">
+            <span style="font-size:.75rem;color:var(--text3)">Nível de produtividade estimada</span>
+            <span style="font-size:.85rem;font-weight:700;font-family:'DM Mono',monospace;color:var(--lime)" id="media-display">3.355 kg/ha</span>
+          </div>
+          <div class="sim-progress"><div class="sim-progress-fill" id="sim-bar" style="width:45%;background:linear-gradient(90deg,var(--g1),var(--g3))"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--text3);margin-top:2px"><span>2.000</span><span>5.000 kg/ha</span></div>
+        </div>
+        <div id="sim-status" style="margin-top:.9rem;font-size:.82rem;color:var(--text2);background:rgba(45,191,90,.08);border:1px solid rgba(45,191,90,.18);border-radius:10px;padding:.7rem 1rem;line-height:1.6"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGIÕES -->
+<section class="section regions-section section-canvas-wrap" id="regioes"><canvas class="sec-canvas" data-theme="light"></canvas>
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">🗺️ Regiões produtoras</div>
+      <h2 class="section-title">5 regiões.<br>55 municípios.</h2>
+      <p class="section-sub">Perfil produtivo e climático das regiões agrícolas de Goiás estudadas no projeto.</p>
+    </div>
+    <div class="regions-grid">
+      <div class="region-card reveal reveal-delay-1" style="border-top-color:#1A8C3E">
+        <div class="region-top-bar" style="background:linear-gradient(90deg,#1A8C3E,#2DBF5A)"></div>
+        <div class="region-emoji">🌿</div>
+        <div class="region-name">Sudoeste</div>
+        <div class="region-muns">Rio Verde · Jataí · Mineiros · Chapadão do Céu</div>
+        <div class="region-stats">
+          <div class="region-stat"><div class="region-stat-val" style="color:#1A8C3E">3.555</div><div class="region-stat-lbl">kg/ha</div></div>
+          <div class="region-stat"><div class="region-stat-val" style="color:#1A8C3E">1.649</div><div class="region-stat-lbl">mm</div></div>
+        </div>
+      </div>
+      <div class="region-card reveal reveal-delay-2" style="border-top-color:#3B9EFF">
+        <div class="region-top-bar" style="background:linear-gradient(90deg,#1A6BCC,#3B9EFF)"></div>
+        <div class="region-emoji">💧</div>
+        <div class="region-name">Leste</div>
+        <div class="region-muns">Cristalina · Catalão · Ipameri · Luziânia</div>
+        <div class="region-stats">
+          <div class="region-stat"><div class="region-stat-val" style="color:#1A6BCC">3.387</div><div class="region-stat-lbl">kg/ha</div></div>
+          <div class="region-stat"><div class="region-stat-val" style="color:#1A6BCC">1.420</div><div class="region-stat-lbl">mm</div></div>
+        </div>
+      </div>
+      <div class="region-card reveal reveal-delay-3" style="border-top-color:#FF6B2B">
+        <div class="region-top-bar" style="background:linear-gradient(90deg,#CC4411,#FF6B2B)"></div>
+        <div class="region-emoji">🌾</div>
+        <div class="region-name">Sul</div>
+        <div class="region-muns">Itumbiara · Goiatuba · Quirinópolis</div>
+        <div class="region-stats">
+          <div class="region-stat"><div class="region-stat-val" style="color:#CC4411">3.221</div><div class="region-stat-lbl">kg/ha</div></div>
+          <div class="region-stat"><div class="region-stat-val" style="color:#CC4411">1.380</div><div class="region-stat-lbl">mm</div></div>
+        </div>
+      </div>
+      <div class="region-card reveal reveal-delay-1" style="border-top-color:#9B51E0">
+        <div class="region-top-bar" style="background:linear-gradient(90deg,#7B31C0,#9B51E0)"></div>
+        <div class="region-emoji">🏙️</div>
+        <div class="region-name">Centro</div>
+        <div class="region-muns">Anápolis · Goiânia · Paraúna · Edéia</div>
+        <div class="region-stats">
+          <div class="region-stat"><div class="region-stat-val" style="color:#7B31C0">3.219</div><div class="region-stat-lbl">kg/ha</div></div>
+          <div class="region-stat"><div class="region-stat-val" style="color:#7B31C0">1.430</div><div class="region-stat-lbl">mm</div></div>
+        </div>
+      </div>
+      <div class="region-card reveal reveal-delay-2" style="border-top-color:#CC9900">
+        <div class="region-top-bar" style="background:linear-gradient(90deg,#CC9900,#FFD600)"></div>
+        <div class="region-emoji">☀️</div>
+        <div class="region-name">Norte</div>
+        <div class="region-muns">Formosa · Posse · Campos Belos</div>
+        <div class="region-stats">
+          <div class="region-stat"><div class="region-stat-val" style="color:#CC9900">2.913</div><div class="region-stat-lbl">kg/ha</div></div>
+          <div class="region-stat"><div class="region-stat-val" style="color:#CC9900">1.100</div><div class="region-stat-lbl">mm</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REFERÊNCIAS -->
+<section class="section refs-section section-canvas-wrap" id="sobre"><canvas class="sec-canvas" data-theme="light"></canvas>
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">📚 Referências científicas</div>
+      <h2 class="section-title">Embasamento<br>na literatura.</h2>
+    </div>
+    <div class="refs-grid">
+      <div class="ref-card reveal reveal-delay-1"><div class="ref-tag">Random Forest</div><div class="ref-title">Breiman, L. — Random Forests</div><div class="ref-author">Machine Learning, v.45, n.1, 2001</div></div>
+      <div class="ref-card reveal reveal-delay-2"><div class="ref-tag">XGBoost</div><div class="ref-title">Chen, T. & Guestrin, C. — XGBoost: A Scalable Tree Boosting System</div><div class="ref-author">KDD ACM, 2016</div></div>
+      <div class="ref-card reveal reveal-delay-3"><div class="ref-tag">scikit-learn</div><div class="ref-title">Pedregosa et al. — Scikit-learn: Machine Learning in Python</div><div class="ref-author">JMLR, v.12, 2011</div></div>
+      <div class="ref-card reveal reveal-delay-1"><div class="ref-tag">Soja · Cerrado</div><div class="ref-title">Battisti & Sentelhas — Drought Tolerance of Brazilian Soybean Cultivars</div><div class="ref-author">Experimental Agriculture, 2015</div></div>
+      <div class="ref-card reveal reveal-delay-2"><div class="ref-tag">RNA · MATOPIBA</div><div class="ref-title">Santos, V.B. — Estimação e Previsão de Produtividade da Soja por RNA</div><div class="ref-author">Dissertação UNESP, 2020</div></div>
+      <div class="ref-card reveal reveal-delay-3"><div class="ref-tag">ML · Soja</div><div class="ref-title">Sako, H.M. — Modelos Multivariados para Estimativa da Alta Produtividade de Soja</div><div class="ref-author">Dissertação USP/ESALQ, 2022</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA PLATAFORMA -->
+<section style="background:linear-gradient(135deg,var(--dark-section-a),var(--dark-section-b));padding:5rem 2rem;position:relative;overflow:hidden;z-index:1;transition:background var(--transition-speed)">
+  <div style="position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(45,191,90,.1) 0%,transparent 65%);pointer-events:none"></div>
+  <div style="max-width:900px;margin:0 auto;text-align:center;position:relative;z-index:1">
+    <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(45,191,90,.12);border:1.5px solid rgba(45,191,90,.25);color:var(--g3);border-radius:50px;padding:.3rem .9rem;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.2rem">⚡ Plataforma Completa</div>
+    <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.1;margin-bottom:.8rem">Muito mais do que um simulador.</h2>
+    <p style="font-size:1rem;color:var(--text2);max-width:580px;margin:0 auto 2.5rem;line-height:1.7">A plataforma Python completa roda localmente e oferece todas as ferramentas científicas necessárias para o seu projeto de mestrado.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2.5rem;text-align:left">
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.2rem">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">📂</div>
+        <div style="font-weight:700;color:var(--text);font-size:.9rem;margin-bottom:.3rem">Upload de Planilhas</div>
+        <div style="font-size:.8rem;color:var(--text2);line-height:1.5">Carregue seus CSVs reais do IBGE, CONAB e INMET diretamente</div>
+      </div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.2rem">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">🤖</div>
+        <div style="font-weight:700;color:var(--text);font-size:.9rem;margin-bottom:.3rem">Treinamento Real</div>
+        <div style="font-size:.8rem;color:var(--text2);line-height:1.5">Treina Ridge, Random Forest, XGBoost e MLP nos seus dados reais</div>
+      </div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.2rem">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">📊</div>
+        <div style="font-weight:700;color:var(--text);font-size:.9rem;margin-bottom:.3rem">Gráficos Detalhados</div>
+        <div style="font-size:.8rem;color:var(--text2);line-height:1.5">Heatmaps, dispersão, importância de variáveis, Q-Q Plot e mais</div>
+      </div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.2rem">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">📈</div>
+        <div style="font-weight:700;color:var(--text);font-size:.9rem;margin-bottom:.3rem">Análise Estatística</div>
+        <div style="font-size:.8rem;color:var(--text2);line-height:1.5">Shapiro-Wilk, ANOVA, Pearson, Spearman — pronto para a dissertação</div>
+      </div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.2rem">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">🔮</div>
+        <div style="font-weight:700;color:var(--text);font-size:.9rem;margin-bottom:.3rem">Previsão Interativa</div>
+        <div style="font-size:.8rem;color:var(--text2);line-height:1.5">Sliders climáticos com predição em tempo real por todos os modelos</div>
+      </div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.2rem">
+        <div style="font-size:1.4rem;margin-bottom:.5rem">📥</div>
+        <div style="font-weight:700;color:var(--text);font-size:.9rem;margin-bottom:.3rem">Exportar Resultados</div>
+        <div style="font-size:.8rem;color:var(--text2);line-height:1.5">Baixe tabelas, gráficos e relatórios prontos para publicação</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn-primary" style="font-size:1rem;padding:.8rem 2.5rem" onclick="window.open('http://localhost:8501','_blank')">🚀 Abrir Plataforma Python</button>
+      <div style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15);border-radius:50px;padding:.8rem 1.5rem;display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--text2)">
+        <span style="color:var(--lime);font-family:'DM Mono',monospace;font-size:.8rem">$ streamlit run app.py</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🌱 SojaPredict <span>GO</span></div>
+  <div class="footer-sub">Projeto de Mestrado — UEG · Engenharia Agrícola · 2025/2026</div>
+  <div class="footer-links">
+    <a href="#features">Recursos</a>
+    <a href="#modelos">Modelos ML</a>
+    <a href="#simulador">Simulador</a>
+    <a href="#regioes">Regiões</a>
+    <a href="#sobre">Referências</a>
+  </div>
+  <div class="footer-bottom">
+    Gabriel Sá da Silveira · Prof. Dr. Francisco Ramos de Melo · UEG — Programa de Pós-Graduação em Engenharia Agrícola
+  </div>
+</footer>
+
+  <!-- Scripts (carregados no final para performance) -->
+  <script src="/static/js/particles.js"></script>
+  <script src="/static/js/main.js"></script>
+  <script src="/static/js/simulator.js"></script>
+
+
+<!-- ═══ BOTÃO FLUTUANTE ABRIR PAINEL ═══ -->
+<button id="btn-abrir-painel-float" onclick="document.getElementById('painel-overlay').classList.remove('hidden');showPainel('dados')">
+  🔬 Painel Analítico
+</button>
+
+<!-- ═══ TOAST ═══ -->
+<div id="toast"></div>
+
+<!-- ═══ PAINEL ANALÍTICO (OVERLAY) ═══ -->
+<div id="painel-overlay" class="hidden">
+  <div id="painel-main">
+
+    <!-- Header -->
+    <div id="painel-header">
+      <div class="ph-title">🌱 SojaPredict <span>GO</span> — Painel Analítico</div>
+      <button id="btn-fechar-painel">✕ Fechar</button>
+    </div>
+
+    <!-- Status -->
+    <div id="painel-status">
+      <div class="status-dot idle" id="status-dot"></div>
+      <span id="status-txt">Aguardando dados</span>
+    </div>
+
+    <!-- Abas -->
+    <div id="painel-tabs">
+      <button class="painel-tab-btn active" data-painel="dados"       onclick="showPainel('dados')">📦 Dados</button>
+      <button class="painel-tab-btn"        data-painel="eda"         onclick="showPainel('eda')">🔍 Exploração</button>
+      <button class="painel-tab-btn"        data-painel="modelos"     onclick="showPainel('modelos')">🤖 Modelos ML</button>
+      <button class="painel-tab-btn"        data-painel="previsao"    onclick="showPainel('previsao')">🔮 Previsão</button>
+      <button class="painel-tab-btn"        data-painel="estatistica" onclick="showPainel('estatistica')">📈 Estatística</button>
+      <button class="painel-tab-btn"        data-painel="exportar"    onclick="showPainel('exportar')">💾 Exportar</button>
+    </div>
+
+    <!-- Corpo -->
+    <div id="painel-body">
+
+      <!-- ══ DADOS ══ -->
+      <div id="painel-dados" class="painel-section">
+        <h3>📦 Carregar Dados</h3>
+        <p class="sub">Escolha a fonte de dados para treinar os modelos de Machine Learning.</p>
+
+        <div class="fonte-grid">
+          <div class="fonte-card" onclick="carregarDados('csv')">
+            <div class="fc-icon">📂</div>
+            <div class="fc-name">Dados Coletados</div>
+            <div class="fc-desc">CSV da pasta data/</div>
+          </div>
+          <div class="fonte-card" onclick="carregarDados('demo')">
+            <div class="fc-icon">💾</div>
+            <div class="fc-name">Demo Offline</div>
+            <div class="fc-desc">Dados sintéticos CONAB/INMET</div>
+          </div>
+        </div>
+
+        <div class="upload-zone">
+          <p>📎 Arraste um arquivo CSV ou XLSX — ou selecione abaixo</p>
+          <input type="file" id="input-upload" accept=".csv,.xlsx,.xls" style="margin-bottom:.6rem;font-size:.85rem;">
+          <br>
+          <button class="btn-api" id="btn-upload" onclick="uploadArquivo()">⬆️ Enviar arquivo</button>
+        </div>
+
+        <div id="painel-dados-info" class="hidden">
+          <div class="section-divider"></div>
+          <div class="grafico-label">Resumo do dataset</div>
+          <div class="kpi-row">
+            <div class="kpi-card"><div class="kpi-val" id="info-registros">—</div><div class="kpi-lbl">Registros</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="info-municipios">—</div><div class="kpi-lbl">Municípios</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="info-anos">—</div><div class="kpi-lbl">Anos</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="info-produt">—</div><div class="kpi-lbl">Produt. média</div></div>
+          </div>
+          <div class="grafico-label" style="margin-top:1rem;">Prévia dos dados</div>
+          <div id="tabela-preview"></div>
+          <div class="graficos-2col" style="margin-top:1rem;">
+            <div>
+              <div class="grafico-label">Distribuição da produtividade</div>
+              <div class="grafico-wrap" id="grafico-distribuicao"><div class="grafico-loading">Aguardando dados...</div></div>
+            </div>
+            <div>
+              <div class="grafico-label">Evolução temporal</div>
+              <div class="grafico-wrap" id="grafico-evolucao"><div class="grafico-loading">Aguardando dados...</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ EDA ══ -->
+      <div id="painel-eda" class="painel-section hidden">
+        <h3>🔍 Análise Exploratória</h3>
+        <p class="sub">Visualize distribuições, correlações e padrões nos dados.</p>
+        <div class="btn-row">
+          <button class="btn-api" onclick="carregarGrafico('dispersao','grafico-dispersao');carregarGrafico('boxplot','grafico-boxplot');carregarGrafico('correlacao','grafico-correlacao')">🔄 Gerar gráficos EDA</button>
+        </div>
+        <div class="grafico-label">Precipitação × Produtividade</div>
+        <div class="grafico-wrap" id="grafico-dispersao"><div class="grafico-loading">Aguardando...</div></div>
+        <div class="grafico-label" style="margin-top:.8rem;">Produtividade por Região</div>
+        <div class="grafico-wrap" id="grafico-boxplot"><div class="grafico-loading">Aguardando...</div></div>
+        <div class="grafico-label" style="margin-top:.8rem;">Matriz de Correlação de Pearson</div>
+        <div class="grafico-wrap" id="grafico-correlacao"><div class="grafico-loading">Aguardando...</div></div>
+      </div>
+
+      <!-- ══ MODELOS ══ -->
+      <div id="painel-modelos" class="painel-section hidden">
+        <h3>🤖 Treinamento dos Modelos</h3>
+        <p class="sub">Configure e treine os 4 algoritmos de Machine Learning.</p>
+
+        <div class="modelos-config">
+          <div class="grafico-label">Selecionar modelos</div>
+          <div class="check-row">
+            <label class="check-label"><input type="checkbox" class="check-modelo" value="Regressão Linear" checked> Ridge (T1)</label>
+            <label class="check-label"><input type="checkbox" class="check-modelo" value="Random Forest" checked> Random Forest (T2)</label>
+            <label class="check-label"><input type="checkbox" class="check-modelo" value="XGBoost" checked> XGBoost (T3)</label>
+            <label class="check-label"><input type="checkbox" class="check-modelo" value="MLP" checked> Rede Neural MLP (T4)</label>
+          </div>
+          <div class="config-row">
+            <div class="config-item">
+              <label>Proporção de teste <span id="sl-test-val">20%</span></label>
+              <input type="range" id="sl-test-size" min="0.1" max="0.4" value="0.2" step="0.05">
+            </div>
+            <div class="config-item">
+              <label>Random seed</label>
+              <input type="number" id="inp-seed" value="42" min="0" max="999">
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-api" id="btn-treinar" onclick="treinarModelos()">🚀 Treinar todos os modelos</button>
+        </div>
+
+        <div id="resultado-treino" class="hidden">
+          <div class="melhor-banner">
+            <span class="mb-emoji">🏆</span>
+            <div>
+              <div class="mb-nome" id="melhor-modelo-nome">—</div>
+              <div style="font-size:.75rem;color:var(--body-text2)">Melhor modelo · R² no teste</div>
+            </div>
+            <div class="mb-r2" id="melhor-modelo-r2">—</div>
+          </div>
+
+          <div class="grafico-label">Métricas de avaliação</div>
+          <div id="tabela-metricas"></div>
+
+          <div class="grafico-label" style="margin-top:1rem;">Comparação visual</div>
+          <div class="grafico-wrap" id="grafico-metricas"><div class="grafico-loading">Aguardando treino...</div></div>
+
+          <div class="grafico-label" style="margin-top:.8rem;">Real × Previsto</div>
+          <div class="grafico-wrap" id="grafico-real-previsto"><div class="grafico-loading">Aguardando treino...</div></div>
+
+          <div class="grafico-label" style="margin-top:.8rem;">Importância das variáveis</div>
+          <div class="grafico-wrap" id="grafico-importancia"><div class="grafico-loading">Aguardando treino...</div></div>
+        </div>
+      </div>
+
+      <!-- ══ PREVISÃO ══ -->
+      <div id="painel-previsao" class="painel-section hidden">
+        <h3>🔮 Previsão Interativa</h3>
+        <p class="sub">Insira dados climáticos e obtenha estimativas de produtividade de todos os modelos.</p>
+
+        <div class="prev-grid">
+          <div>
+            <div class="grafico-label">🌡️ Temperatura</div>
+            <div class="prev-slider-group">
+              <label>Temp. média (°C) <span id="prev-tm-val">23.5 °C</span></label>
+              <input type="range" id="prev-tm" min="18" max="30" value="23.5" step="0.1">
+              <label>Temp. máxima (°C) <span id="prev-tx-val">29.0 °C</span></label>
+              <input type="range" id="prev-tx" min="25" max="38" value="29.0" step="0.1">
+              <label>Temp. mínima (°C) <span id="prev-tn-val">17.5 °C</span></label>
+              <input type="range" id="prev-tn" min="12" max="22" value="17.5" step="0.1">
+            </div>
+          </div>
+          <div>
+            <div class="grafico-label">🌧️ Precipitação & Umidade</div>
+            <div class="prev-slider-group">
+              <label>Precipitação (mm/ano) <span id="prev-precip-val">1.400 mm</span></label>
+              <input type="range" id="prev-precip" min="600" max="2200" value="1400" step="10">
+              <label>Umidade relativa (%) <span id="prev-umid-val">65 %</span></label>
+              <input type="range" id="prev-umid" min="45" max="90" value="65" step="0.5">
+            </div>
+          </div>
+        </div>
+
+        <div class="derivadas-box">
+          <div class="deriv-item"><div class="deriv-val" id="prev-amp">—</div><div class="deriv-lbl">Amplitude (°C)</div></div>
+          <div class="deriv-item"><div class="deriv-val" id="prev-pet">—</div><div class="deriv-lbl">PET (mm/ano)</div></div>
+          <div class="deriv-item"><div class="deriv-val" id="prev-ia">—</div><div class="deriv-lbl">Índice aridez</div></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-api" id="btn-prever" onclick="fazerPrevisao()">🌱 Calcular previsão</button>
+        </div>
+
+        <div id="painel-resultado-previsao" class="hidden">
+          <div class="prev-cards-row" id="resultado-previsao"></div>
+          <div class="prev-barra-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem;">
+              <span style="font-size:.75rem;color:var(--body-text2);text-transform:uppercase;letter-spacing:.07em;font-weight:600;">Nível estimado</span>
+              <span style="font-family:'DM Mono',monospace;font-weight:800;color:#1A8C3E;" id="prev-media-val">—</span>
+            </div>
+            <div class="prev-barra-track"><div id="prev-barra"></div></div>
+            <div class="prev-labels"><span>2.000 kg/ha</span><span>5.000 kg/ha</span></div>
+          </div>
+          <div class="alertas-row">
+            <span id="prev-alerta-p">—</span>
+            <span id="prev-alerta-t">—</span>
+            <span id="prev-alerta-u">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ESTATÍSTICA ══ -->
+      <div id="painel-estatistica" class="painel-section hidden">
+        <h3>📈 Análise Estatística</h3>
+        <p class="sub">Testes de Shapiro-Wilk, ANOVA, correlações de Pearson e Spearman.</p>
+        <div class="btn-row">
+          <button class="btn-api" id="btn-estatisticas" onclick="carregarEstatisticas()">📊 Executar análise completa</button>
+        </div>
+        <div class="grafico-label" style="margin-top:1rem;">Estatísticas descritivas</div>
+        <div id="tabela-descritivas"></div>
+        <div class="grafico-label" style="margin-top:1rem;">Correlações com produtividade</div>
+        <div id="tabela-correlacoes"></div>
+
+        <div id="painel-anova" class="hidden" style="margin-top:1rem;">
+          <div class="grafico-label">ANOVA entre modelos</div>
+          <div class="anova-grid">
+            <div class="anova-stat"><div class="av" id="anova-f">—</div><div class="al">F-estatística</div></div>
+            <div class="anova-stat"><div class="av" id="anova-p">—</div><div class="al">p-valor</div></div>
+            <div class="anova-stat"><div class="av" id="anova-sig">—</div><div class="al">Significativo</div></div>
+          </div>
+          <div class="anova-concl" id="anova-concl">—</div>
+        </div>
+
+        <div class="grafico-label" style="margin-top:1rem;">Shapiro-Wilk (normalidade dos resíduos)</div>
+        <div id="tabela-shapiro"></div>
+
+        <div style="margin-top:1rem;">
+          <div class="grafico-label">Selecionar modelo para análise de resíduos</div>
+          <select id="sel-modelo-residuos" style="padding:.4rem .8rem;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--body-text);font-family:'Sora',sans-serif;font-size:.85rem;margin-bottom:.8rem;"></select>
+          <button class="btn-api secondary" onclick="carregarGrafico('residuos','grafico-residuos','&modelo='+document.getElementById('sel-modelo-residuos').value)">Gerar gráfico de resíduos</button>
+        </div>
+        <div class="grafico-wrap" id="grafico-residuos" style="margin-top:.6rem;"><div class="grafico-loading">Selecione um modelo acima.</div></div>
+      </div>
+
+      <!-- ══ EXPORTAR ══ -->
+      <div id="painel-exportar" class="painel-section hidden">
+        <h3>💾 Exportar Resultados</h3>
+        <p class="sub">Baixe os dados, métricas e previsões em formato CSV.</p>
+        <div class="fonte-grid" style="margin-top:1rem;">
+          <div class="fonte-card" onclick="exportar('dataset')">
+            <div class="fc-icon">📊</div>
+            <div class="fc-name">Dataset completo</div>
+            <div class="fc-desc">CSV com todos os registros</div>
+          </div>
+          <div class="fonte-card" onclick="exportar('metricas')">
+            <div class="fc-icon">📋</div>
+            <div class="fc-name">Métricas dos modelos</div>
+            <div class="fc-desc">MAE, RMSE, R² de cada modelo</div>
+          </div>
+          <div class="fonte-card" onclick="exportar('previsoes')">
+            <div class="fc-icon">🎯</div>
+            <div class="fc-name">Previsões vs Real</div>
+            <div class="fc-desc">Real, Previsto e Resíduo por modelo</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /painel-body -->
+  </div><!-- /painel-main -->
+</div><!-- /painel-overlay -->
+
+<!-- Scripts do dashboard -->
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>

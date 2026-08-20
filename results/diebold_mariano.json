@@ -1,0 +1,32 @@
+{
+  "T1_Linear_vs_T2_RandomForest": {
+    "DM": 4.7228,
+    "p": 0.0,
+    "sig": "*"
+  },
+  "T1_Linear_vs_T3_XGBoost": {
+    "DM": 3.0123,
+    "p": 0.0026,
+    "sig": "*"
+  },
+  "T1_Linear_vs_T4_MLP": {
+    "DM": -0.8778,
+    "p": 0.3801,
+    "sig": "n.s."
+  },
+  "T2_RandomForest_vs_T3_XGBoost": {
+    "DM": -1.5668,
+    "p": 0.1172,
+    "sig": "n.s."
+  },
+  "T2_RandomForest_vs_T4_MLP": {
+    "DM": -2.2648,
+    "p": 0.0235,
+    "sig": "*"
+  },
+  "T3_XGBoost_vs_T4_MLP": {
+    "DM": -1.8729,
+    "p": 0.0611,
+    "sig": "n.s."
+  }
+}
