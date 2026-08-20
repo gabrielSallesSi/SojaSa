@@ -131,7 +131,7 @@ class ModeloRandomForest:
     NOME = "Random Forest"
 
     def __init__(self):
-        self.m  = RandomForestRegressor(n_estimators=200, random_state=42, n_jobs=-1)
+        self.m  = RandomForestRegressor(n_estimators=200, random_state=42, n_jobs=1)
         self.fn = []
         self.treinado    = False
         self.best_params = {}
