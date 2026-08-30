@@ -309,6 +309,55 @@ def diebold_mariano_todos_pares(resultados: dict, y_test: np.ndarray) -> list:
     return comparacoes
 
 
+# ── Diagnóstico de resíduos (regressão linear) ─────────────────────────────
+
+def durbin_watson(residuos: np.ndarray) -> dict:
+    """
+    Estatística de Durbin-Watson para autocorrelação serial de 1ª ordem.
+    DW ≈ 2: sem autocorrelação | DW < 2: autocorrelação positiva | DW > 2: negativa.
+    """
+    res = np.asarray(residuos, dtype=float)
+    dw = float(np.sum(np.diff(res) ** 2) / np.sum(res ** 2))
+    return {
+        "teste":      "Durbin-Watson",
+        "estatística DW": round(dw, 4),
+        "conclusão":  "Sem autocorrelação (DW ≈ 2)" if 1.5 <= dw <= 2.5
+                      else ("Autocorrelação positiva" if dw < 1.5 else "Autocorrelação negativa"),
+    }
+
+
+def teste_breusch_pagan(residuos: np.ndarray, X: np.ndarray, alpha: float = 0.05) -> dict:
+    """
+    Breusch-Pagan (1979) para heterocedasticidade: regride resíduo² em todas as
+    variáveis preditoras (padronizadas) e testa LM = n·R² ~ χ²(k).
+    Mais completo que uma correlação simples entre previsto e resíduo².
+    """
+    from sklearn.preprocessing import StandardScaler
+    res = np.asarray(residuos, dtype=float)
+    Xs  = StandardScaler().fit_transform(np.asarray(X, dtype=float))
+
+    n, k = Xs.shape
+    e2   = res ** 2
+    Xb   = np.column_stack([np.ones(n), Xs])
+    coef, *_ = np.linalg.lstsq(Xb, e2, rcond=None)
+    e2_hat  = Xb @ coef
+    ss_reg  = np.sum((e2_hat - e2.mean()) ** 2)
+    ss_tot  = np.sum((e2 - e2.mean()) ** 2)
+    r2_aux  = ss_reg / ss_tot if ss_tot > 0 else 0.0
+    lm      = n * r2_aux
+    p_valor = float(1 - stats.chi2.cdf(lm, df=k))
+
+    return {
+        "teste":                "Breusch-Pagan",
+        "estatística LM":       round(float(lm), 4),
+        "gl":                   int(k),
+        "p-valor":              round(p_valor, 4),
+        "homocedástico (α=5%)": bool(p_valor > alpha),
+        "conclusão":            "Homocedástico — não rejeita H₀" if p_valor > alpha
+                                else "Heterocedástico — rejeita H₀",
+    }
+
+
 # ── VIF — Multicolinearidade ───────────────────────────────────────────────
 
 def calcular_vif(df: pd.DataFrame, features: list) -> list:

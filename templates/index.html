@@ -13,6 +13,7 @@
   <!-- Estilos -->
   <link rel="stylesheet" href="/static/css/style.css">
   <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -36,7 +37,17 @@
       </div>
       <div class="tt-thumb"></div>
     </button>
-    <button class="nav-cta" onclick="window.open('http://localhost:8501','_blank')">🚀 Abrir Plataforma</button>
+    <button class="nav-cta" onclick="abrirPainel()">🚀 Abrir Plataforma</button>
+    <button id="nav-burger" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div id="nav-mobile-menu">
+    <a href="#features">Recursos</a>
+    <a href="#modelos">Modelos</a>
+    <a href="#simulador">Simulador</a>
+    <a href="#regioes">Regiões</a>
+    <a href="#sobre">Sobre</a>
   </div>
 </nav>
 
@@ -57,7 +68,7 @@
     do INMET e algoritmos de Machine Learning — Ridge, Random Forest, XGBoost e MLP.
   </p>
   <div class="hero-btns reveal reveal-delay-3">
-    <button class="btn-primary" onclick="window.open('http://localhost:8501','_blank')">🚀 Abrir Plataforma Completa</button>
+    <button class="btn-primary" onclick="abrirPainel()">🚀 Abrir Plataforma Completa</button>
     <button class="btn-outline" onclick="document.getElementById('simulador').scrollIntoView({behavior:'smooth'})">🔮 Testar simulador</button>
   </div>
   <div class="stats-row reveal reveal-delay-4">
@@ -128,36 +139,36 @@
     </div>
     <div class="models-grid">
       <div class="model-card reveal reveal-delay-1">
-        <div class="model-badge" style="background:rgba(59,158,255,.15);color:#3B9EFF">T1 · Ridge</div>
+        <div class="model-badge" style="background:rgba(59,158,255,.15);color:#3B9EFF">T1 · OLS</div>
         <div class="model-name">Regressão Linear Múltipla</div>
-        <div class="model-desc">Regularização L2 para controle de multicolinearidade entre variáveis climáticas. Modelo baseline interpretável.</div>
+        <div class="model-desc">Mínimos quadrados ordinários (OLS) sobre as variáveis climáticas padronizadas. Modelo baseline interpretável.</div>
         <div class="model-ref">Hastie, Tibshirani & Friedman (2009)</div>
-        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:#3B9EFF" data-target="45"></div></div>
-        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.450 no teste</div>
+        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:#3B9EFF" data-target="46"></div></div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.460 no teste</div>
       </div>
       <div class="model-card reveal reveal-delay-2">
         <div class="model-badge" style="background:rgba(45,191,90,.15);color:var(--g3)">T2 · RF</div>
         <div class="model-name">Random Forest</div>
-        <div class="model-desc">Ensemble de 200 árvores com bagging. Robusto a outliers e capaz de capturar relações não-lineares entre clima e produtividade.</div>
+        <div class="model-desc">Ensemble de 300 árvores com bagging. Robusto a outliers e capaz de capturar relações não-lineares entre clima e produtividade.</div>
         <div class="model-ref">Breiman (2001)</div>
-        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--g3)" data-target="48.6"></div></div>
-        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.486 no teste 🏆</div>
+        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--g3)" data-target="56.2"></div></div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.562 no teste 🏆</div>
       </div>
       <div class="model-card reveal reveal-delay-3">
         <div class="model-badge" style="background:rgba(255,214,0,.12);color:var(--yellow)">T3 · XGB</div>
         <div class="model-name">XGBoost</div>
-        <div class="model-desc">Gradient boosting com regularização L1/L2. Eficiência computacional superior e controle fino de overfitting com 200 estimadores.</div>
+        <div class="model-desc">Gradient boosting com regularização L1/L2. 300 estimadores, profundidade máxima 4, subamostragem de 80%.</div>
         <div class="model-ref">Chen & Guestrin (2016)</div>
-        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--yellow)" data-target="46"></div></div>
-        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² ≈ 0.46 no teste</div>
+        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--yellow)" data-target="54"></div></div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.540 no teste</div>
       </div>
       <div class="model-card reveal reveal-delay-4">
         <div class="model-badge" style="background:rgba(155,81,224,.12);color:var(--purple)">T4 · MLP</div>
         <div class="model-name">Rede Neural MLP</div>
-        <div class="model-desc">Multilayer Perceptron com camadas 128–64–32, ativação ReLU e otimizador Adam. Modelo com maior capacidade de generalização não-linear.</div>
+        <div class="model-desc">Multilayer Perceptron com camadas 128–64–32, ativação ReLU e otimizador Adam. Alvo padronizado para convergência estável.</div>
         <div class="model-ref">Pedregosa et al. (2011)</div>
-        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--purple)" data-target="39.1"></div></div>
-        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.391 no teste</div>
+        <div class="r2-bar"><div class="r2-fill" style="width:0%;background:var(--purple)" data-target="47.8"></div></div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem;font-family:'DM Mono',monospace">R² = 0.478 no teste</div>
       </div>
     </div>
   </div>
@@ -354,7 +365,7 @@
   <div style="max-width:900px;margin:0 auto;text-align:center;position:relative;z-index:1">
     <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(45,191,90,.12);border:1.5px solid rgba(45,191,90,.25);color:var(--g3);border-radius:50px;padding:.3rem .9rem;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.2rem">⚡ Plataforma Completa</div>
     <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.1;margin-bottom:.8rem">Muito mais do que um simulador.</h2>
-    <p style="font-size:1rem;color:var(--text2);max-width:580px;margin:0 auto 2.5rem;line-height:1.7">A plataforma Python completa roda localmente e oferece todas as ferramentas científicas necessárias para o seu projeto de mestrado.</p>
+    <p style="font-size:1rem;color:var(--text2);max-width:580px;margin:0 auto 2.5rem;line-height:1.7">Toda a plataforma científica já está rodando aqui mesmo, nesta página — sem instalar nada. Basta abrir o painel para acessar todas as ferramentas do seu projeto de mestrado.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2.5rem;text-align:left">
       <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.2rem">
         <div style="font-size:1.4rem;margin-bottom:.5rem">📂</div>
@@ -388,9 +399,9 @@
       </div>
     </div>
     <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
-      <button class="btn-primary" style="font-size:1rem;padding:.8rem 2.5rem" onclick="window.open('http://localhost:8501','_blank')">🚀 Abrir Plataforma Python</button>
+      <button class="btn-primary" style="font-size:1rem;padding:.8rem 2.5rem" onclick="abrirPainel()">🚀 Abrir Painel Completo</button>
       <div style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15);border-radius:50px;padding:.8rem 1.5rem;display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--text2)">
-        <span style="color:var(--lime);font-family:'DM Mono',monospace;font-size:.8rem">$ streamlit run app.py</span>
+        <span style="color:var(--lime);font-family:'DM Mono',monospace;font-size:.8rem">$ python app.py</span>
       </div>
     </div>
   </div>
@@ -419,7 +430,7 @@
 
 
 <!-- ═══ BOTÃO FLUTUANTE ABRIR PAINEL ═══ -->
-<button id="btn-abrir-painel-float" onclick="document.getElementById('painel-overlay').classList.remove('hidden');showPainel('dados')">
+<button id="btn-abrir-painel-float" onclick="abrirPainel()">
   🔬 Painel Analítico
 </button>
 
@@ -631,7 +642,7 @@
       <!-- ══ ESTATÍSTICA ══ -->
       <div id="painel-estatistica" class="painel-section hidden">
         <h3>📈 Análise Estatística</h3>
-        <p class="sub">Testes de Shapiro-Wilk, ANOVA, correlações de Pearson e Spearman.</p>
+        <p class="sub">DIC com 10 repetições (validação cruzada), ANOVA, Tukey HSD, Diebold-Mariano e diagnóstico de resíduos — mesma metodologia da dissertação.</p>
         <div class="btn-row">
           <button class="btn-api" id="btn-estatisticas" onclick="carregarEstatisticas()">📊 Executar análise completa</button>
         </div>
@@ -641,17 +652,40 @@
         <div id="tabela-correlacoes"></div>
 
         <div id="painel-anova" class="hidden" style="margin-top:1rem;">
-          <div class="grafico-label">ANOVA entre modelos</div>
+          <div class="grafico-label">ANOVA one-way — DIC, 10 dobras (R²)</div>
           <div class="anova-grid">
             <div class="anova-stat"><div class="av" id="anova-f">—</div><div class="al">F-estatística</div></div>
             <div class="anova-stat"><div class="av" id="anova-p">—</div><div class="al">p-valor</div></div>
             <div class="anova-stat"><div class="av" id="anova-sig">—</div><div class="al">Significativo</div></div>
           </div>
           <div class="anova-concl" id="anova-concl">—</div>
+          <div class="grafico-label" style="margin-top:.8rem;">Kruskal-Wallis (não paramétrico, R²)</div>
+          <div class="anova-grid">
+            <div class="anova-stat"><div class="av" id="kw-h">—</div><div class="al">H-estatística</div></div>
+            <div class="anova-stat"><div class="av" id="kw-p">—</div><div class="al">p-valor</div></div>
+            <div class="anova-stat"><div class="av" id="kw-sig">—</div><div class="al">Significativo</div></div>
+          </div>
         </div>
 
-        <div class="grafico-label" style="margin-top:1rem;">Shapiro-Wilk (normalidade dos resíduos)</div>
+        <div class="grafico-label" style="margin-top:1rem;">Tukey HSD — comparações múltiplas (RMSE, 10 dobras)</div>
+        <div id="tabela-tukey"></div>
+
+        <div class="grafico-label" style="margin-top:1rem;">Diebold-Mariano — pares de modelos (n=660, out-of-fold)</div>
+        <div id="tabela-dm"></div>
+
+        <div class="grafico-label" style="margin-top:1rem;">Diagnóstico dos resíduos — Regressão Linear (T1, teste n=132)</div>
+        <div id="diag-linear-grid" class="anova-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="anova-stat"><div class="av" id="diag-sw">—</div><div class="al">Shapiro-Wilk (p)</div></div>
+          <div class="anova-stat"><div class="av" id="diag-bp">—</div><div class="al">Breusch-Pagan (p)</div></div>
+          <div class="anova-stat"><div class="av" id="diag-dw">—</div><div class="al">Durbin-Watson</div></div>
+          <div class="anova-stat"><div class="av" id="diag-homo">—</div><div class="al">Homocedástico?</div></div>
+        </div>
+
+        <div class="grafico-label" style="margin-top:1rem;">Shapiro-Wilk (normalidade dos resíduos, todos os modelos)</div>
         <div id="tabela-shapiro"></div>
+
+        <div class="grafico-label" style="margin-top:1rem;">Importância por permutação (Random Forest, teste — ΔR²)</div>
+        <div id="tabela-permutacao"></div>
 
         <div style="margin-top:1rem;">
           <div class="grafico-label">Selecionar modelo para análise de resíduos</div>

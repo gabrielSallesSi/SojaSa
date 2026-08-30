@@ -9,6 +9,40 @@ let dadosCarregados = false;
 let modelosTreinados = [];
 let darkMode = false;
 
+/* ── Bootstrap automático dos modelos (usado pelo simulador da hero) ─── */
+window.SP = {};
+window.SP.ready = (async function bootstrapModelos() {
+  try {
+    const status = await apiFetch("/api/modelos/status");
+    if (status.ok && status.modelos_treinados?.length) {
+      dadosCarregados = true;
+      modelosTreinados = status.modelos_treinados;
+      return true;
+    }
+
+    const ds = await apiFetch("/api/dataset?modo=csv");
+    if (!ds.ok) return false;
+    dadosCarregados = true;
+
+    const tr = await apiFetch("/api/treinar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        modelos: ["Regressão Linear", "Random Forest", "XGBoost", "MLP"],
+        test_size: 0.2, seed: 42,
+      }),
+    });
+    if (!tr.ok) return false;
+    modelosTreinados = tr.modelos_treinados;
+    return true;
+  } catch (e) {
+    console.error("Falha no bootstrap dos modelos:", e);
+    return false;
+  } finally {
+    updateStatus();
+  }
+})();
+
 /* ── Helpers ─────────────────────────────────────────────── */
 function isDark() {
   return document.documentElement.getAttribute("data-theme") === "dark";
@@ -43,6 +77,11 @@ function renderImg(containerId, b64) {
   el.innerHTML = `<img src="data:image/png;base64,${b64}" style="width:100%;border-radius:12px;" />`;
 }
 
+function abrirPainel() {
+  document.getElementById("painel-overlay").classList.remove("hidden");
+  showPainel("dados");
+}
+
 function updateStatus() {
   apiFetch("/api/modelos/status").then(data => {
     if (!data.ok) return;
@@ -75,7 +114,6 @@ function updateStatus() {
 
 /* ── Painel: Carregar Dados ──────────────────────────────── */
 async function carregarDados(modo) {
-  setLoading("btn-carregar", true);
   try {
     const data = await apiFetch(`/api/dataset?modo=${modo}`);
     if (!data.ok) { showToast(data.erro, "erro"); return; }
@@ -98,8 +136,6 @@ async function carregarDados(modo) {
   } catch (e) {
     showToast("Erro ao conectar com o servidor Flask.", "erro");
     console.error(e);
-  } finally {
-    setLoading("btn-carregar", false);
   }
 }
 
@@ -275,13 +311,31 @@ async function carregarEstatisticas() {
     renderTabela("tabela-correlacoes", data.correlacoes);
 
     if (data.shapiro_wilk?.length) renderTabela("tabela-shapiro", data.shapiro_wilk);
-    if (data.anova) {
-      const av = data.anova;
+
+    if (data.anova_r2) {
+      const av = data.anova_r2;
       document.getElementById("anova-f").textContent     = av["F-estatística"];
       document.getElementById("anova-p").textContent     = av["p-valor"];
-      document.getElementById("anova-sig").textContent   = av.significativo ? "✅ Sim" : "❌ Não";
-      document.getElementById("anova-concl").textContent = av.conclusão;
+      document.getElementById("anova-sig").textContent   = av["significativo (α=5%)"] ? "✅ Sim" : "❌ Não";
+      document.getElementById("anova-concl").textContent = av["conclusão"];
       document.getElementById("painel-anova").classList.remove("hidden");
+    }
+    if (data.kruskal_wallis_r2) {
+      const kw = data.kruskal_wallis_r2;
+      document.getElementById("kw-h").textContent   = kw["H-estatística"];
+      document.getElementById("kw-p").textContent   = kw["p-valor"];
+      document.getElementById("kw-sig").textContent = kw["significativo (α=5%)"] ? "✅ Sim" : "❌ Não";
+    }
+    if (data.tukey_rmse?.length) renderTabela("tabela-tukey", data.tukey_rmse);
+    if (data.diebold_mariano?.length) renderTabela("tabela-dm", data.diebold_mariano);
+    if (data.importancia_permutacao?.length) renderTabela("tabela-permutacao", data.importancia_permutacao);
+
+    if (data.diagnostico_linear) {
+      const dl = data.diagnostico_linear;
+      document.getElementById("diag-sw").textContent   = `W=${dl.shapiro_W} (p=${dl.shapiro_p})`;
+      document.getElementById("diag-bp").textContent   = `LM=${dl.bp_lm} (p=${dl.bp_p})`;
+      document.getElementById("diag-dw").textContent   = dl.dw;
+      document.getElementById("diag-homo").textContent = dl.homoscedastico ? "✅ Sim" : "❌ Não";
     }
 
     await carregarGrafico("correlacao", "grafico-correlacao");
@@ -384,15 +438,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initSliders();
   updateStatus();
   setInterval(updateStatus, 30000);
-
-  // Abre o painel ao clicar no botão da LP
-  const btnAbrir = document.getElementById("btn-abrir-painel");
-  if (btnAbrir) {
-    btnAbrir.addEventListener("click", () => {
-      document.getElementById("painel-overlay").classList.remove("hidden");
-      showPainel("dados");
-    });
-  }
 
   // Fecha o painel
   const btnFechar = document.getElementById("btn-fechar-painel");

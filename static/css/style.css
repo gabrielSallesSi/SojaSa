@@ -123,6 +123,14 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 2rem;height:64px;d
 .nav-cta{background:linear-gradient(135deg,var(--g1),var(--g2));color:white;border:none;border-radius:50px;padding:.5rem 1.2rem;font-weight:700;font-family:'Sora',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s}
 .nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(14,92,42,.4)}
 
+/* NAV — menu mobile (hambúrguer) */
+#nav-burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:38px;height:38px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;cursor:pointer;padding:0;flex-shrink:0}
+#nav-burger span{display:block;width:18px;height:2px;margin:0 auto;background:var(--text);border-radius:2px;transition:transform .25s,opacity .25s}
+#nav-burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+#nav-burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+#nav-burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+#nav-mobile-menu{display:none}
+
 /* HERO */
 .hero{min-height:100vh;background:linear-gradient(170deg,var(--hero-bg-a) 0%,var(--hero-bg-b) 45%,var(--hero-bg-c) 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden;transition:background var(--transition-speed)}
 .hero-glow{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(45,191,90,.12) 0%,transparent 65%);pointer-events:none}
@@ -247,6 +255,19 @@ footer{background:var(--footer-bg);color:var(--text2);padding:3rem 2rem 2rem;tex
 .reveal-delay-4{transition-delay:.4s}
 
 @media(max-width:640px){
+  #nav-burger{display:flex}
+  #nav-mobile-menu{
+    display:flex;flex-direction:column;gap:.2rem;
+    position:absolute;top:64px;left:0;right:0;
+    background:var(--nav-bg);backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--nav-border);
+    padding:.6rem 1rem 1rem;
+    transform-origin:top;transform:scaleY(0);opacity:0;
+    pointer-events:none;transition:transform .22s ease,opacity .22s ease;
+  }
+  #nav-mobile-menu.open{transform:scaleY(1);opacity:1;pointer-events:auto}
+  #nav-mobile-menu a{color:var(--text2);text-decoration:none;font-size:.9rem;font-weight:500;padding:.7rem .8rem;border-radius:10px;transition:all .2s}
+  #nav-mobile-menu a:hover{background:rgba(255,255,255,.08);color:var(--text)}
   .stats-row{grid-template-columns:repeat(2,1fr)}
   .sim-grid{grid-template-columns:1fr}
   nav .nav-links{display:none}

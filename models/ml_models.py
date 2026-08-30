@@ -20,6 +20,8 @@ from sklearn.metrics import (
 )
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.compose import TransformedTargetRegressor
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -61,8 +63,9 @@ class ModeloRegressaoLinear:
 
     def __init__(self):
         self.pipeline = Pipeline([
-            ("sc", StandardScaler()),
-            ("m",  LinearRegression()),
+            ("imp", SimpleImputer(strategy="median")),
+            ("sc",  StandardScaler()),
+            ("m",   LinearRegression()),
         ])
         # Alias para compatibilidade com código legado que acessa .sc e .m
         self.sc = self.pipeline.named_steps["sc"]
@@ -94,31 +97,38 @@ class ModeloRegressaoLinear:
                   .sort_values("importancia", ascending=False))
 
     def diagnostico_residuos(self, X: np.ndarray, y: np.ndarray) -> dict:
-        """Normalidade (Shapiro-Wilk, KS) e homocedasticidade (Breusch-Pagan simplificado)."""
+        """
+        Normalidade (Shapiro-Wilk, KS), homocedasticidade (Breusch-Pagan
+        multivariado: resíduo² regredido em todas as features) e
+        autocorrelação (Durbin-Watson) — mesmo protocolo da dissertação
+        (Tabela 11, seção 5.8).
+        """
         from scipy import stats as sp
-        res  = y - self.prever(X)
-        yhat = self.prever(X)
+        from utils.statistical_analysis import teste_breusch_pagan, durbin_watson
 
-        # Normalidade
+        res  = y - self.prever(X)
+
         v_sw = res[:5000] if len(res) > 5000 else res
         w, p_sw = sp.shapiro(v_sw)
 
         mu, sigma = res.mean(), res.std()
         stat_ks, p_ks = sp.kstest(res, "norm", args=(mu, sigma))
 
-        # Breusch-Pagan simplificado: correlação entre ŷ e resíduo²
-        r_bp, p_bp = sp.pearsonr(yhat, res ** 2)
+        bp = teste_breusch_pagan(res, X)
+        dw = durbin_watson(res)
 
         return {
-            "shapiro_W":         round(float(w), 4),
-            "shapiro_p":         round(float(p_sw), 4),
+            "shapiro_W":           round(float(w), 4),
+            "shapiro_p":           round(float(p_sw), 4),
             "residuos_normais_SW": bool(p_sw > 0.05),
-            "ks_D":              round(float(stat_ks), 4),
-            "ks_p":              round(float(p_ks), 4),
+            "ks_D":                round(float(stat_ks), 4),
+            "ks_p":                round(float(p_ks), 4),
             "residuos_normais_KS": bool(p_ks > 0.05),
-            "bp_r":              round(float(r_bp), 4),
-            "bp_p":              round(float(p_bp), 4),
-            "homoscedastico":    bool(p_bp > 0.05),
+            "bp_lm":               bp["estatística LM"],
+            "bp_p":                bp["p-valor"],
+            "homoscedastico":      bp["homocedástico (α=5%)"],
+            "dw":                  dw["estatística DW"],
+            "dw_conclusao":        dw["conclusão"],
         }
 
 
@@ -131,7 +141,14 @@ class ModeloRandomForest:
     NOME = "Random Forest"
 
     def __init__(self):
-        self.m  = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=1)
+        self.pipeline = Pipeline([
+            ("imp", SimpleImputer(strategy="median")),
+            ("m",   RandomForestRegressor(
+                n_estimators=300, max_features="sqrt", min_samples_leaf=2,
+                random_state=42, n_jobs=1,
+            )),
+        ])
+        self.m  = self.pipeline.named_steps["m"]
         self.fn = []
         self.treinado    = False
         self.best_params = {}
@@ -142,13 +159,16 @@ class ModeloRandomForest:
 
         if tuning:
             param_grid = {
-                "n_estimators":    [100, 200, 500],
-                "max_depth":       [None, 5, 10, 20],
-                "min_samples_leaf":[1, 2, 4],
-                "max_features":    ["sqrt", "log2", 0.5],
+                "m__n_estimators":    [100, 200, 500],
+                "m__max_depth":       [None, 5, 10, 20],
+                "m__min_samples_leaf":[1, 2, 4],
+                "m__max_features":    ["sqrt", "log2", 0.5],
             }
             gs = GridSearchCV(
-                RandomForestRegressor(random_state=42, n_jobs=1),
+                Pipeline([
+                    ("imp", SimpleImputer(strategy="median")),
+                    ("m",   RandomForestRegressor(random_state=42, n_jobs=1)),
+                ]),
                 param_grid,
                 cv=cv_folds,
                 scoring="neg_root_mean_squared_error",
@@ -157,16 +177,18 @@ class ModeloRandomForest:
                 verbose=0,
             )
             gs.fit(X, y)
-            self.m           = gs.best_estimator_
-            self.best_params = gs.best_params_
+            self.pipeline    = gs.best_estimator_
+            self.best_params = {k.replace("m__", ""): v
+                                for k, v in gs.best_params_.items()}
         else:
-            self.m.fit(X, y)
+            self.pipeline.fit(X, y)
 
+        self.m        = self.pipeline.named_steps["m"]
         self.treinado = True
         return self
 
     def prever(self, X: np.ndarray) -> np.ndarray:
-        return self.m.predict(X)
+        return self.pipeline.predict(X)
 
     def avaliar(self, X: np.ndarray, y: np.ndarray) -> dict:
         return calcular_metricas(y, self.prever(X), self.NOME)
@@ -188,10 +210,15 @@ class ModeloXGBoost:
     def __init__(self):
         if not XGBOOST_OK:
             raise ImportError("XGBoost não instalado: pip install xgboost")
-        self.m  = XGBRegressor(
-            n_estimators=200, learning_rate=0.05,
-            max_depth=6, random_state=42, verbosity=0,
-        )
+        self.pipeline = Pipeline([
+            ("imp", SimpleImputer(strategy="median")),
+            ("m",   XGBRegressor(
+                n_estimators=300, learning_rate=0.05, max_depth=4,
+                subsample=0.8, colsample_bytree=0.8,
+                random_state=42, verbosity=0,
+            )),
+        ])
+        self.m  = self.pipeline.named_steps["m"]
         self.fn = []
         self.treinado    = False
         self.best_params = {}
@@ -202,15 +229,18 @@ class ModeloXGBoost:
 
         if tuning:
             param_dist = {
-                "learning_rate": [0.01, 0.05, 0.1, 0.3],
-                "n_estimators":  [100, 300, 500],
-                "max_depth":     [3, 5, 7],
-                "subsample":     [0.6, 0.8, 1.0],
-                "reg_alpha":     [0, 0.1, 1.0],
-                "reg_lambda":    [1, 5, 10],
+                "m__learning_rate": [0.01, 0.05, 0.1, 0.3],
+                "m__n_estimators":  [100, 300, 500],
+                "m__max_depth":     [3, 5, 7],
+                "m__subsample":     [0.6, 0.8, 1.0],
+                "m__reg_alpha":     [0, 0.1, 1.0],
+                "m__reg_lambda":    [1, 5, 10],
             }
             rs = RandomizedSearchCV(
-                XGBRegressor(random_state=42, verbosity=0),
+                Pipeline([
+                    ("imp", SimpleImputer(strategy="median")),
+                    ("m",   XGBRegressor(random_state=42, verbosity=0)),
+                ]),
                 param_dist,
                 n_iter=50,
                 cv=cv_folds,
@@ -221,16 +251,18 @@ class ModeloXGBoost:
                 verbose=0,
             )
             rs.fit(X, y)
-            self.m           = rs.best_estimator_
-            self.best_params = rs.best_params_
+            self.pipeline    = rs.best_estimator_
+            self.best_params = {k.replace("m__", ""): v
+                                for k, v in rs.best_params_.items()}
         else:
-            self.m.fit(X, y)
+            self.pipeline.fit(X, y)
 
+        self.m        = self.pipeline.named_steps["m"]
         self.treinado = True
         return self
 
     def prever(self, X: np.ndarray) -> np.ndarray:
-        return self.m.predict(X)
+        return self.pipeline.predict(X)
 
     def avaliar(self, X: np.ndarray, y: np.ndarray) -> dict:
         return calcular_metricas(y, self.prever(X), self.NOME)
@@ -243,30 +275,39 @@ class ModeloXGBoost:
 
 # ── T4 — RNA-MLP ──────────────────────────────────────────────────────────
 
+def _mlp_pipeline(**mlp_kwargs) -> Pipeline:
+    return Pipeline([
+        ("imp", SimpleImputer(strategy="median")),
+        ("sc",  StandardScaler()),
+        ("m",   MLPRegressor(**mlp_kwargs)),
+    ])
+
+
 class ModeloMLP:
     """
     T4 — Rede Neural Artificial MLP com early stopping.
     Pipeline com StandardScaler para evitar data-leakage no CV.
+    O alvo (y) também é padronizado via TransformedTargetRegressor:
+    sem isso, a inicialização de pesos e a taxa de aprendizado do Adam
+    ficam descalibradas para saídas em milhares (kg/ha), e a rede não
+    converge (loss explode, R² fica muito negativo).
     GridSearchCV opcional (dissertação seção 4.4).
     """
     NOME = "Rede Neural (MLP)"
 
     def __init__(self):
-        self.pipeline = Pipeline([
-            ("sc", StandardScaler()),
-            ("m",  MLPRegressor(
-                hidden_layer_sizes=(64, 32),
+        self.pipeline = TransformedTargetRegressor(
+            regressor=_mlp_pipeline(
+                hidden_layer_sizes=(128, 64, 32),
                 activation="relu",
                 solver="adam",
-                max_iter=300,
+                max_iter=1000,
                 early_stopping=True,
-                validation_fraction=0.15,
-                n_iter_no_change=15,
+                n_iter_no_change=20,
                 random_state=42,
-            )),
-        ])
-        self.sc = self.pipeline.named_steps["sc"]
-        self.m  = self.pipeline.named_steps["m"]
+            ),
+            transformer=StandardScaler(),
+        )
         self.fn = []
         self.treinado    = False
         self.best_params = {}
@@ -277,20 +318,20 @@ class ModeloMLP:
 
         if tuning:
             param_grid = {
-                "m__hidden_layer_sizes": [(64, 32), (128, 64), (128, 64, 32), (64, 32, 16)],
-                "m__activation":         ["relu", "tanh"],
-                "m__alpha":              [0.0001, 0.001, 0.01],
-                "m__learning_rate_init": [0.001, 0.01],
+                "regressor__m__hidden_layer_sizes": [(64, 32), (128, 64), (128, 64, 32), (64, 32, 16)],
+                "regressor__m__activation":         ["relu", "tanh"],
+                "regressor__m__alpha":              [0.0001, 0.001, 0.01],
+                "regressor__m__learning_rate_init": [0.001, 0.01],
             }
             gs = GridSearchCV(
-                Pipeline([
-                    ("sc", StandardScaler()),
-                    ("m",  MLPRegressor(
+                TransformedTargetRegressor(
+                    regressor=_mlp_pipeline(
                         solver="adam", max_iter=500,
                         early_stopping=True, n_iter_no_change=20,
                         random_state=42,
-                    )),
-                ]),
+                    ),
+                    transformer=StandardScaler(),
+                ),
                 param_grid,
                 cv=cv_folds,
                 scoring="neg_root_mean_squared_error",
@@ -300,13 +341,11 @@ class ModeloMLP:
             )
             gs.fit(X, y)
             self.pipeline    = gs.best_estimator_
-            self.best_params = {k.replace("m__", ""): v
+            self.best_params = {k.replace("regressor__m__", ""): v
                                 for k, v in gs.best_params_.items()}
         else:
             self.pipeline.fit(X, y)
 
-        self.sc = self.pipeline.named_steps["sc"]
-        self.m  = self.pipeline.named_steps["m"]
         self.treinado = True
         return self
 
@@ -317,7 +356,8 @@ class ModeloMLP:
         return calcular_metricas(y, self.prever(X), self.NOME)
 
     def importancia_features(self) -> pd.DataFrame:
-        w = np.abs(self.m.coefs_[0]).mean(axis=1)
+        m = self.pipeline.regressor_.named_steps["m"]
+        w = np.abs(m.coefs_[0]).mean(axis=1)
         total = w.sum()
         w = w / total * 100 if total > 0 else w
         return (pd.DataFrame({"feature": self.fn, "importancia": w})
@@ -397,6 +437,7 @@ def validacao_cruzada_folds(X: np.ndarray, y: np.ndarray,
         t0 = time.time()
         print(f"[validacao_cruzada_folds] iniciando '{nome}' ({n_splits} folds)...", flush=True)
         fold_rmse, fold_mae, fold_r2, fold_erros_abs = [], [], [], []
+        oof_y_true, oof_y_pred = [], []
 
         for tr_idx, te_idx in kf.split(X):
             Xtr, Xte = X[tr_idx], X[te_idx]
@@ -410,6 +451,8 @@ def validacao_cruzada_folds(X: np.ndarray, y: np.ndarray,
                 fold_rmse.append(float(np.sqrt(mean_squared_error(yte, yp))))
                 fold_mae.append(float(mean_absolute_error(yte, yp)))
                 fold_r2.append(float(r2_score(yte, yp)))
+                oof_y_true.extend(yte.tolist())
+                oof_y_pred.extend(np.asarray(yp).tolist())
             except Exception as e:
                 print(f"[CV fold] {nome}: {e}", flush=True)
 
@@ -425,9 +468,37 @@ def validacao_cruzada_folds(X: np.ndarray, y: np.ndarray,
             "mae_mean":       round(float(np.mean(fold_mae)),  2) if fold_mae  else None,
             "r2_mean":        round(float(np.mean(fold_r2)),   4) if fold_r2   else None,
             "r2_std":         round(float(np.std(fold_r2)),    4) if fold_r2   else None,
+            # Out-of-fold: todas as previsões da CV concatenadas na MESMA ordem
+            # de folds para todos os modelos (mesmo KFold+seed) — usado pelo
+            # Diebold-Mariano sobre n=660, igual à dissertação (seção 5.7).
+            "y_true_oof":     np.array(oof_y_true),
+            "y_pred_oof":     np.array(oof_y_pred),
         }
 
     return resultado_cv
+
+
+# ── Importância por permutação ─────────────────────────────────────────────
+
+def importancia_permutacao(modelo, X_test: np.ndarray, y_test: np.ndarray,
+                            feature_names: list, n_repeats: int = 20,
+                            seed: int = 42) -> pd.DataFrame:
+    """
+    Importância por permutação (ΔR²) no conjunto de teste — mede a queda de
+    desempenho ao embaralhar cada variável, n_repeats vezes (dissertação
+    seção 5.9, Tabela 12).
+    """
+    from sklearn.inspection import permutation_importance
+
+    r = permutation_importance(modelo.pipeline, X_test, y_test,
+                               n_repeats=n_repeats, random_state=seed, n_jobs=1)
+    return (pd.DataFrame({
+                "feature":           feature_names,
+                "importancia_mean":  r.importances_mean,
+                "importancia_std":   r.importances_std,
+            })
+            .sort_values("importancia_mean", ascending=False)
+            .reset_index(drop=True))
 
 
 # ── Tabela comparativa ─────────────────────────────────────────────────────

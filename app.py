@@ -36,6 +36,13 @@ warnings.filterwarnings("ignore")
 import sys
 sys.path.insert(0, str(Path(__file__).parent))
 
+# Evita UnicodeEncodeError ao imprimir emojis em consoles Windows (cp1252)
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 from models.ml_models import (
     treinar_todos, tabela_comparativa, XGBOOST_OK, validacao_cruzada_folds,
 )
@@ -95,6 +102,7 @@ STATE = {
     "seed":         42,
     "cv_fold_data": None,   # por-fold CV para boxplot e testes estatísticos
     "tuning":       False,
+    "treinando":    False,  # trava contra treinos concorrentes
 }
 
 # ── Helpers ────────────────────────────────────────────────
@@ -287,17 +295,20 @@ def dataset():
 def treinar():
     if STATE["df"] is None:
         return err("Carregue os dados primeiro (/api/dataset ou /api/upload).")
+    if STATE["treinando"]:
+        return err("Treinamento já em andamento, aguarde…", code=409)
 
     body        = request.get_json(silent=True) or {}
     modelos_sel = body.get("modelos", ["Regressão Linear", "Random Forest", "XGBoost", "MLP"])
     test_size   = float(body.get("test_size", 0.2))
     seed        = int(body.get("seed", 42))
     tuning      = bool(body.get("tuning", False))
-    cv_folds    = int(body.get("cv_folds", 5))
+    cv_folds    = int(body.get("cv_folds", 10))
     STATE["test_size"] = test_size
     STATE["seed"]      = seed
     STATE["tuning"]    = tuning
 
+    STATE["treinando"] = True
     try:
         df = STATE["df"]
         X, y, fn = get_X_y(df)
@@ -364,6 +375,8 @@ def treinar():
     except Exception as e:
         traceback.print_exc()
         return err(str(e))
+    finally:
+        STATE["treinando"] = False
 
 # ══════════════════════════════════════════════════════════
 # API — PREVISÃO INTERATIVA
@@ -484,25 +497,17 @@ def estatisticas():
         feats_vif = [v for v in feats_num if df[v].notna().sum() > 5]
         vif = calcular_vif(df, feats_vif) if len(feats_vif) >= 2 else []
 
-        # ── 5. Normalidade dos resíduos + testes sobre modelos ────────
+        # ── 5. Normalidade dos resíduos (split de teste único) ─────────
         shapiro_resultados = []
         ks_resultados      = []
-        levene_result      = None
-        bartlett_result    = None
-        anova_result       = None
-        kruskal_result     = None
-        dm_comparacoes     = []
         diag_linear        = None
 
         if STATE["resultados"] and STATE["y_test"] is not None:
-            yte      = STATE["y_test"]
-            res      = STATE["resultados"]
-            res_dict = {}   # erros absolutos por modelo (para ANOVA/KW)
+            yte = STATE["y_test"]
+            res = STATE["resultados"]
 
             for nome, r in res.items():
-                residuos   = yte - r["y_pred"]
-                erros_abs  = np.abs(residuos)
-                res_dict[nome] = erros_abs
+                residuos = yte - r["y_pred"]
 
                 sw = teste_normalidade_shapiro(pd.Series(residuos))
                 sw["modelo"] = nome
@@ -512,7 +517,9 @@ def estatisticas():
                 ks["modelo"] = nome
                 ks_resultados.append(ks)
 
-            # Diagnóstico de premissas do modelo linear (T1)
+            # Diagnóstico de premissas do modelo linear (T1) — Shapiro-Wilk,
+            # KS, Breusch-Pagan multivariado e Durbin-Watson (dissertação
+            # seção 5.8, Tabela 11).
             nome_linear = "Regressão Linear Múltipla"
             if nome_linear in res and STATE["X_test"] is not None:
                 try:
@@ -522,34 +529,76 @@ def estatisticas():
                 except Exception:
                     pass
 
-            # Homogeneidade de variâncias (pré-requisito ANOVA)
-            grupos_erros = list(res_dict.values())
-            levene_result   = teste_homogeneidade_levene(*grupos_erros)
-            bartlett_result = teste_homogeneidade_bartlett(*grupos_erros)
+        # ── 6. Comparação DIC entre modelos: ANOVA/Kruskal-Wallis/Tukey ──
+        # sobre as 10 dobras de validação cruzada (R² e RMSE), e
+        # Diebold-Mariano sobre as previsões out-of-fold concatenadas
+        # (n=660) — mesmo desenho experimental da dissertação (seções
+        # 5.5 a 5.7, Tabelas 7–10). NÃO usa os resíduos do split único
+        # 80/20, que não são as replicações do DIC.
+        levene_result   = None
+        bartlett_result = None
+        anova_r2        = None
+        anova_rmse      = None
+        kruskal_r2      = None
+        kruskal_rmse    = None
+        tukey_rmse      = None
+        dm_comparacoes  = []
+        importancia_permutacao_top = []
 
-            # ANOVA paramétrica + Tukey HSD
-            anova_result = anova_entre_modelos(res_dict)
+        cv_data = STATE.get("cv_fold_data")
+        if cv_data:
+            r2_groups   = {nome: d["fold_r2"]   for nome, d in cv_data.items() if d.get("fold_r2")}
+            rmse_groups = {nome: d["fold_rmse"] for nome, d in cv_data.items() if d.get("fold_rmse")}
 
-            # Kruskal-Wallis (não-paramétrico) + Mann-Whitney
-            kruskal_result = kruskal_wallis(res_dict)
+            if len(r2_groups) >= 2:
+                levene_result   = teste_homogeneidade_levene(*r2_groups.values())
+                bartlett_result = teste_homogeneidade_bartlett(*r2_groups.values())
+                anova_r2        = anova_entre_modelos(r2_groups)
+                anova_rmse      = anova_entre_modelos(rmse_groups)
+                kruskal_r2      = kruskal_wallis(r2_groups)
+                kruskal_rmse    = kruskal_wallis(rmse_groups)
+                tukey_rmse      = tukey_hsd(rmse_groups)
 
-            # Diebold-Mariano par-a-par
-            dm_comparacoes = diebold_mariano_todos_pares(res, yte)
+            # Diebold-Mariano sobre a série completa de erros out-of-fold
+            oof_res = {nome: {"y_pred": d["y_pred_oof"]}
+                       for nome, d in cv_data.items() if "y_pred_oof" in d}
+            nomes_oof = list(oof_res.keys())
+            if len(nomes_oof) >= 2:
+                y_true_oof = cv_data[nomes_oof[0]]["y_true_oof"]
+                dm_comparacoes = diebold_mariano_todos_pares(oof_res, y_true_oof)
+
+        # ── 7. Importância por permutação (Random Forest, teste) ────────
+        if STATE["resultados"] and "Random Forest" in STATE["resultados"] \
+           and STATE["X_test"] is not None:
+            try:
+                from models.ml_models import importancia_permutacao
+                imp_perm_df = importancia_permutacao(
+                    STATE["resultados"]["Random Forest"]["modelo"],
+                    STATE["X_test"], STATE["y_test"], STATE["fn"],
+                    n_repeats=20, seed=42,
+                )
+                importancia_permutacao_top = imp_perm_df.head(12).to_dict("records")
+            except Exception:
+                traceback.print_exc()
 
         return jsonify(safe_json({
-            "ok":                  True,
-            "descritivas":         desc,
-            "outliers":            outliers,
-            "correlacoes":         corrs,
-            "vif":                 vif,
-            "shapiro_wilk":        shapiro_resultados,
-            "kolmogorov_smirnov":  ks_resultados,
-            "levene":              levene_result,
-            "bartlett":            bartlett_result,
-            "anova":               anova_result,
-            "kruskal_wallis":      kruskal_result,
-            "diebold_mariano":     dm_comparacoes,
-            "diagnostico_linear":  diag_linear,
+            "ok":                     True,
+            "descritivas":            desc,
+            "outliers":               outliers,
+            "correlacoes":            corrs,
+            "vif":                    vif,
+            "shapiro_wilk":           shapiro_resultados,
+            "kolmogorov_smirnov":     ks_resultados,
+            "levene":                 levene_result,
+            "bartlett":               bartlett_result,
+            "anova_r2":               anova_r2,
+            "anova_rmse":             anova_rmse,
+            "kruskal_wallis_r2":      kruskal_r2,
+            "kruskal_wallis_rmse":    kruskal_rmse,
+            "tukey_rmse":             tukey_rmse,
+            "diebold_mariano":        dm_comparacoes,
+            "diagnostico_linear":     diag_linear,
+            "importancia_permutacao": importancia_permutacao_top,
         }))
     except Exception as e:
         traceback.print_exc()

@@ -11,7 +11,6 @@ Inclui:
 """
 import pandas as pd
 import numpy as np
-from sklearn.impute import SimpleImputer, KNNImputer
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -288,12 +287,13 @@ def resumo_outliers(df: pd.DataFrame, colunas: list) -> list:
 
 # ── Construção de X, y ────────────────────────────────────────────────────
 
-def get_X_y(df: pd.DataFrame, features=None,
-            imputar: bool = True, metodo_imputacao: str = "median"):
+def get_X_y(df: pd.DataFrame, features=None):
     """
     Extrai X e y do DataFrame.
 
-    metodo_imputacao: "median" | "mean" | "knn"
+    X pode conter NaN — a imputação é feita dentro do Pipeline de cada
+    modelo (ver models/ml_models.py), ajustada apenas nos dados de treino
+    de cada fold/split para evitar vazamento de dados (data leakage).
     """
     if features is None:
         features = [f for f in FEATURES_MODELO if f in df.columns]
@@ -301,14 +301,5 @@ def get_X_y(df: pd.DataFrame, features=None,
     df_m = df[features + [TARGET]].dropna(subset=[TARGET])
     X = df_m[features].values.astype(float)
     y = df_m[TARGET].values.astype(float)
-
-    if imputar:
-        if metodo_imputacao == "knn":
-            imp = KNNImputer(n_neighbors=5)
-        elif metodo_imputacao == "mean":
-            imp = SimpleImputer(strategy="mean")
-        else:
-            imp = SimpleImputer(strategy="median")
-        X = imp.fit_transform(X)
 
     return X, y, features
