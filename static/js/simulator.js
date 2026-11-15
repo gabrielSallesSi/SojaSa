@@ -1,122 +1,104 @@
-/* ═══════════════════════════════════════════════════════════════
-   SojaPredict GO — Lógica do Simulador de Produtividade
-   Calcula derivadas climáticas localmente (feedback instantâneo) e
-   consulta a API Flask (/api/prever) para a previsão real dos 4
-   modelos treinados — nada de números inventados.
-   Autor: Gabriel Sá da Silveira — UEG Eng. Agrícola 2025/2026
-═══════════════════════════════════════════════════════════════ */
+/* SojaPredict GO: simulador da página
+   Calcula as derivadas climáticas localmente (resposta instantânea) e consulta
+   /api/prever para a previsão real dos quatro modelos treinados no servidor.
+   Nenhum número é inventado no navegador.
+   Autor: Gabriel Sá da Silveira, UEG Eng. Agrícola 2025/2026 */
 
 let simModelosProntos = false;
-let simDebounceTimer = null;
+let simTimer = null;
+let simPedido = 0;
+
+const fmt = (v, d = 0) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 function simDerivadas() {
-  const tm = +document.getElementById('sl-tm').value;
-  const tx = +document.getElementById('sl-tx').value;
-  const tn = +document.getElementById('sl-tn').value;
-  const p  = +document.getElementById('sl-p').value;
-  const u  = +document.getElementById('sl-u').value;
+  const val = id => +document.getElementById(id).value;
+  const tm = val("sl-tm"), tx = val("sl-tx"), tn = val("sl-tn"), p = val("sl-p"), u = val("sl-u");
 
-  document.getElementById('val-tm').textContent = tm.toFixed(1);
-  document.getElementById('val-tx').textContent = tx.toFixed(1);
-  document.getElementById('val-tn').textContent = tn.toFixed(1);
-  document.getElementById('val-p').textContent  = Math.round(p);
-  document.getElementById('val-u').textContent  = u.toFixed(1);
+  document.getElementById("val-tm").textContent = fmt(tm, 1);
+  document.getElementById("val-tx").textContent = fmt(tx, 1);
+  document.getElementById("val-tn").textContent = fmt(tn, 1);
+  document.getElementById("val-p").textContent  = fmt(p);
+  document.getElementById("val-u").textContent  = fmt(u, 1);
 
   const amp = Math.abs(tx - tn);
-  // Hargreaves-Samani (FAO-56), Ra médio de Goiás — mesma constante do backend
+  // Hargreaves-Samani (FAO-56), Ra médio de Goiás: mesma constante do backend
   const Ra_mm_d = 37.5 * 0.408;
   const pet = 0.0023 * (tm + 17.8) * Math.sqrt(Math.max(tx - tn, 0)) * Ra_mm_d * 365;
   const ia  = pet > 0 ? p / pet : 0;
 
-  document.getElementById('d-amp').textContent = amp.toFixed(1);
-  document.getElementById('d-pet').textContent = Math.round(pet);
-  document.getElementById('d-ia').textContent  = ia.toFixed(3);
-
+  document.getElementById("d-amp").textContent = fmt(amp, 1) + " °C";
+  document.getElementById("d-pet").textContent = fmt(pet);
+  document.getElementById("d-ia").textContent  = fmt(ia, 3);
   return { tm, tx, tn, p, u };
 }
 
-function simStatus(msg) {
-  const el = document.getElementById('sim-status');
-  if (el) el.innerHTML = msg;
+function simStatus(html) {
+  const el = document.getElementById("sim-status");
+  if (el) el.innerHTML = html;
 }
 
 async function simPrever() {
   const { tm, tx, tn, p, u } = simDerivadas();
+  if (!simModelosProntos) { simStatus("Carregando os modelos..."); return; }
 
-  if (!simModelosProntos) {
-    simStatus('⏳ Carregando modelos de IA…');
-    return;
-  }
-
+  const meu = ++simPedido;
   try {
-    const res = await fetch('/api/prever', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        temp_media: tm, temp_max: tx, temp_min: tn,
-        precipitacao: p, umidade: u,
-      }),
+    const res = await fetch("/api/prever", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ temp_media: tm, temp_max: tx, temp_min: tn, precipitacao: p, umidade: u }),
     });
     const data = await res.json();
-    if (!data.ok) { simStatus(`⚠️ ${data.erro || 'Erro ao calcular previsão.'}`); return; }
+    if (meu !== simPedido) return;               // resposta antiga: ignora
+    if (!data.ok) { simStatus(data.erro || "Erro ao calcular a previsão."); return; }
 
-    const map = {
-      'Regressão Linear Múltipla': 'r-ridge',
-      'Random Forest':             'r-rf',
-      'XGBoost':                   'r-xgb',
-      'Rede Neural (MLP)':         'r-mlp',
+    const mapa = {
+      "Regressão Linear Múltipla": "r-linear",
+      "Random Forest":             "r-rf",
+      "XGBoost":                   "r-xgb",
+      "Rede Neural (MLP)":         "r-mlp",
     };
-    Object.entries(map).forEach(([nome, id]) => {
+    Object.entries(mapa).forEach(([nome, id]) => {
       const el = document.getElementById(id);
-      if (!el) return;
       const v = data.previsoes[nome];
-      el.textContent = v?.kg_ha ? (v.kg_ha / 1000).toFixed(3) : '—';
+      if (el) el.textContent = v && v.kg_ha ? fmt(v.kg_ha) + " kg/ha" : "-";
     });
 
-    document.getElementById('media-display').textContent =
-      data.media_kg_ha.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + ' kg/ha';
-
-    const pct   = Math.min(Math.max((data.media_kg_ha - 2000) / 3000, 0), 1);
-    const barEl = document.getElementById('sim-bar');
-    barEl.style.width = (pct * 100).toFixed(1) + '%';
-    barEl.style.background = pct > 0.55
-      ? 'linear-gradient(90deg,#1A8C3E,#2DBF5A)'
-      : pct > 0.3
-      ? 'linear-gradient(90deg,#CC9900,#FFD600)'
-      : 'linear-gradient(90deg,#993300,#FF6B2B)';
+    document.getElementById("media-display").textContent = fmt(data.media_kg_ha) + " kg/ha";
+    const pct = Math.min(Math.max((data.media_kg_ha - 2000) / 3000, 0), 1);
+    document.getElementById("sim-bar").style.width = (pct * 100).toFixed(1) + "%";
 
     const al = data.alertas;
     simStatus(
-      `🌧️ Precipitação: <strong>${al.precipitacao === 'ok' ? 'adequada ✅' : 'atenção ⚠️'}</strong> &nbsp;·&nbsp;
-       🌡️ Temperatura: <strong>${al.temperatura === 'ok' ? 'ideal ✅' : 'marginal ⚠️'}</strong> &nbsp;·&nbsp;
-       💧 Umidade: <strong>${al.umidade === 'ok' ? 'boa ✅' : 'baixa ⚠️'}</strong><br>
-       <span style="color:#9DCFAA">Previsão real dos 4 modelos treinados nos dados CONAB/INMET.</span>`
+      `Precipitação <strong>${al.precipitacao === "ok" ? "adequada" : "em atenção"}</strong>, ` +
+      `temperatura <strong>${al.temperatura === "ok" ? "ideal" : "marginal"}</strong>, ` +
+      `umidade <strong>${al.umidade === "ok" ? "boa" : "baixa"}</strong>. ` +
+      `${fmt(data.media_sc_ha, 1)} sacas por hectare na média dos modelos.`
     );
   } catch (e) {
-    simStatus('⚠️ Erro ao conectar com o servidor.');
+    if (meu === simPedido) simStatus("Não foi possível falar com o servidor.");
     console.error(e);
   }
 }
 
-function simCalcDebounced() {
+function simAgendar() {
   simDerivadas();
-  clearTimeout(simDebounceTimer);
-  simDebounceTimer = setTimeout(simPrever, 250);
+  clearTimeout(simTimer);
+  simTimer = setTimeout(simPrever, 220);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  ['sl-tm', 'sl-tx', 'sl-tn', 'sl-p', 'sl-u'].forEach(id =>
-    document.getElementById(id).addEventListener('input', simCalcDebounced)
+document.addEventListener("DOMContentLoaded", () => {
+  ["sl-tm", "sl-tx", "sl-tn", "sl-p", "sl-u"].forEach(id =>
+    document.getElementById(id)?.addEventListener("input", simAgendar)
   );
-
   simDerivadas();
-  simStatus('⏳ Carregando modelos de IA…');
+  simStatus("Carregando os modelos. Na primeira visita o servidor treina os quatro, o que leva alguns segundos.");
 
-  if (window.SP?.ready) {
+  if (window.SP && window.SP.ready) {
     window.SP.ready.then(ok => {
       simModelosProntos = ok;
       if (ok) simPrever();
-      else simStatus('⚠️ Não foi possível carregar os modelos. Tente novamente mais tarde.');
+      else simStatus("Não foi possível carregar os modelos. Tente de novo em instantes.");
     });
   }
 });
