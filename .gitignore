@@ -1,3 +1,31 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Ambientes virtuais e segredos
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Arquivos enviados pelo usuário no painel (a pasta é criada pelo app)
+uploads/*
+!uploads/.gitkeep
+
+# Modelos serializados (gerados em tempo de execução)
 models_saved/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ferramentas locais
+.taste-skill/
+node_modules/
