@@ -19,6 +19,8 @@ Autor: Gabriel Sá da Silveira | UEG Eng. Agrícola 2025/2026
 
 from flask import Flask, request, jsonify, send_from_directory, send_file
 from flask_cors import CORS
+from werkzeug.utils import secure_filename
+from werkzeug.exceptions import HTTPException
 import pandas as pd
 import numpy as np
 import io, os, json, base64, traceback
@@ -70,6 +72,7 @@ for d in [DATA, UPL, SAVED]:
     d.mkdir(exist_ok=True)
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024   # 16 MB por upload
 CORS(app)
 
 import json
@@ -153,10 +156,10 @@ def safe_json(obj):
     return obj
 
 def fig_base(w=9, h=4.5, n=1, dark=False):
-    bg  = "#0D1A10" if dark else "#FFFFFF"
-    bg2 = "#122018" if dark else "#F8FCF8"
-    tc  = "#C8E6CB" if dark else "#1C2B1C"
-    gc  = "#1E3A22" if dark else "#D0EDD8"
+    bg  = "#1A4429" if dark else "#FFFFFF"
+    bg2 = "#1A4429" if dark else "#F8FCF8"
+    tc  = "#F4EFD8" if dark else "#1C2B1C"
+    gc  = "#3C6A48" if dark else "#D0EDD8"
     fig, axes = plt.subplots(1, n, figsize=(w, h))
     fig.patch.set_facecolor(bg)
     axs = [axes] if n == 1 else list(axes)
@@ -178,6 +181,38 @@ def style_ax(ax, title="", xlabel="", ylabel="", tc="#1C2B1C", gc="#D0EDD8"):
 
 def err(msg, code=400):
     return jsonify({"ok": False, "erro": msg}), code
+
+
+@app.errorhandler(HTTPException)
+def http_error(e):
+    """Responde erros HTTP das rotas /api em JSON (o front sempre espera JSON)."""
+    if request.path.startswith("/api/"):
+        if e.code == 413:
+            return err("Arquivo muito grande (limite de 16 MB).", 413)
+        return err(e.description or e.name, e.code)
+    return e
+
+
+@app.errorhandler(Exception)
+def unhandled_error(e):
+    traceback.print_exc()
+    if request.path.startswith("/api/"):
+        return err("Erro interno no servidor.", 500)
+    return "Erro interno no servidor.", 500
+
+
+def _num(body, chave, padrao, minimo=None, maximo=None):
+    """Lê um número do corpo JSON, com faixa opcional. Lança ValueError com mensagem clara."""
+    bruto = body.get(chave, padrao)
+    try:
+        v = float(bruto)
+    except (TypeError, ValueError):
+        raise ValueError(f"Parâmetro '{chave}' deve ser numérico.")
+    if not np.isfinite(v):
+        raise ValueError(f"Parâmetro '{chave}' deve ser finito.")
+    if (minimo is not None and v < minimo) or (maximo is not None and v > maximo):
+        raise ValueError(f"Parâmetro '{chave}' fora da faixa [{minimo}, {maximo}].")
+    return v
 
 # ══════════════════════════════════════════════════════════
 # ROTA PRINCIPAL — Serve a LP
@@ -201,19 +236,23 @@ def upload():
     if f.filename == "":
         return err("Nome de arquivo vazio.")
 
-    ext = Path(f.filename).suffix.lower()
-    if ext not in (".csv", ".xlsx", ".xls"):
+    nome_seguro = secure_filename(f.filename)
+    ext = Path(nome_seguro).suffix.lower()
+    if not nome_seguro or ext not in (".csv", ".xlsx", ".xls"):
         return err("Formato não suportado. Use CSV ou XLSX.")
 
     try:
         if ext == ".csv":
             # Tenta diferentes encodings
+            df = None
             for enc in ("utf-8-sig", "utf-8", "latin-1"):
                 try:
                     df = pd.read_csv(f, encoding=enc)
                     break
                 except Exception:
                     f.seek(0)
+            if df is None:
+                return err("Não foi possível ler o CSV (encoding ou formato inválido).")
         else:
             df = pd.read_excel(f)
 
@@ -232,15 +271,15 @@ def upload():
         from utils.preprocessor import _normalizar_colunas
         df = _normalizar_colunas(df)
         STATE["df"] = df
-        dest = UPL / f.filename
+        dest = UPL / nome_seguro
         df.to_csv(dest, index=False, encoding="utf-8-sig")
 
-        return jsonify({
+        return jsonify(safe_json({
             "ok": True,
-            "arquivo": f.filename,
+            "arquivo": nome_seguro,
             "registros": len(df),
             "colunas": list(df.columns),
-            "preview": df.head(5).to_dict(orient="records"),
+            "preview": df.head(5).fillna("").to_dict(orient="records"),
             "stats": {
                 "n_municipios": int(df["municipio"].nunique()) if "municipio" in df.columns else None,
                 "n_anos": int(df["ano"].nunique()) if "ano" in df.columns else None,
@@ -248,7 +287,7 @@ def upload():
                 "produt_min":   round(float(df["produtividade_kg_ha"].min()), 1),
                 "produt_max":   round(float(df["produtividade_kg_ha"].max()), 1),
             }
-        })
+        }))
     except Exception as e:
         return err(f"Erro ao ler arquivo: {str(e)}")
 
@@ -300,10 +339,15 @@ def treinar():
 
     body        = request.get_json(silent=True) or {}
     modelos_sel = body.get("modelos", ["Regressão Linear", "Random Forest", "XGBoost", "MLP"])
-    test_size   = float(body.get("test_size", 0.2))
-    seed        = int(body.get("seed", 42))
+    if not isinstance(modelos_sel, list) or not modelos_sel:
+        return err("Informe ao menos um modelo em 'modelos'.")
+    try:
+        test_size = _num(body, "test_size", 0.2, 0.05, 0.5)
+        seed      = int(_num(body, "seed", 42, 0, 2**32 - 1))
+        cv_folds  = int(_num(body, "cv_folds", 10, 2, 20))
+    except ValueError as e:
+        return err(str(e))
     tuning      = bool(body.get("tuning", False))
-    cv_folds    = int(body.get("cv_folds", 10))
     STATE["test_size"] = test_size
     STATE["seed"]      = seed
     STATE["tuning"]    = tuning
@@ -390,11 +434,11 @@ def prever():
     fn   = STATE["fn"]
 
     try:
-        tm     = float(body.get("temp_media", 23.5))
-        tx     = float(body.get("temp_max",   29.0))
-        tn     = float(body.get("temp_min",   17.5))
-        precip = float(body.get("precipitacao", 1400))
-        umid   = float(body.get("umidade",     65.0))
+        tm     = _num(body, "temp_media",   23.5, -10, 50)
+        tx     = _num(body, "temp_max",     29.0, -10, 60)
+        tn     = _num(body, "temp_min",     17.5, -20, 50)
+        precip = _num(body, "precipitacao", 1400, 0, 10000)
+        umid   = _num(body, "umidade",      65.0, 0, 100)
 
         amp = abs(tx - tn)
         # PET Hargreaves-Samani com Ra médio Goiás (FAO-56) — igual ao dataset
@@ -451,7 +495,10 @@ def prever():
             except Exception as e:
                 previsoes[nome] = {"erro": str(e)}
 
-        media = np.mean([v["kg_ha"] for v in previsoes.values() if "kg_ha" in v])
+        validas = [v["kg_ha"] for v in previsoes.values() if "kg_ha" in v]
+        if not validas:
+            return err("Nenhum modelo conseguiu prever com esses valores.", 500)
+        media = float(np.mean(validas))
         return jsonify({
             "ok":          True,
             "inputs":      inp,
@@ -634,7 +681,7 @@ def vif_endpoint():
 @app.route("/api/grafico/<tipo>")
 def grafico(tipo):
     dark = request.args.get("dark", "0") == "1"
-    bg   = "#0D1A10" if dark else "#FFFFFF"
+    bg   = "#1A4429" if dark else "#FFFFFF"
 
     try:
         # ── distribuição ─────────────────────────────────
@@ -686,7 +733,7 @@ def grafico(tipo):
             fig, ax, tc, gc = fig_base(10, 4.5, dark=dark)
             data_b = [df[df["regiao"]==r]["produtividade_kg_ha"].dropna().values for r in regioes]
             cores_b = ["#1A8C3E","#2DBF5A","#3B9EFF","#9B51E0","#FFD600"]
-            bp = ax.boxplot(data_b, labels=regioes, patch_artist=True, widths=0.5,
+            bp = ax.boxplot(data_b, tick_labels=regioes, patch_artist=True, widths=0.5,
                             medianprops=dict(color="#FF6B2B",linewidth=2.5),
                             whiskerprops=dict(color=gc,linewidth=1.2),
                             capprops=dict(color=gc,linewidth=1.2),
@@ -716,9 +763,9 @@ def grafico(tipo):
             mask = np.triu(np.ones_like(df_corr, dtype=bool))
             lbls = [LABELS.get(v, v) for v in df_corr.columns]
             cmap = sns.diverging_palette(10, 145, s=85, l=40, as_cmap=True)
-            tc2  = "#C8E6CB" if dark else "#1C2B1C"
+            tc2  = "#F4EFD8" if dark else "#1C2B1C"
             sns.heatmap(df_corr, annot=True, fmt=".2f", cmap=cmap, center=0, mask=mask, ax=ax,
-                        linewidths=0.6, linecolor="#1E3A22" if dark else "#D0EDD8",
+                        linewidths=0.6, linecolor="#3C6A48" if dark else "#D0EDD8",
                         xticklabels=lbls, yticklabels=lbls,
                         annot_kws={"size":9,"color":tc2,"weight":"600"},
                         cbar_kws={"shrink":0.8})
@@ -874,7 +921,7 @@ def grafico(tipo):
             data_rmse = [cv_data[n].get("fold_rmse", []) for n in nomes]
             bp1 = axs[0].boxplot(
                 [d for d in data_rmse if d],
-                labels=[n for n, d in zip(nomes, data_rmse) if d],
+                tick_labels=[n for n, d in zip(nomes, data_rmse) if d],
                 patch_artist=True, widths=0.55,
                 medianprops=dict(color="#FFD600", linewidth=2.5),
                 whiskerprops=dict(color=gc, linewidth=1.2),
@@ -893,7 +940,7 @@ def grafico(tipo):
             data_r2 = [cv_data[n].get("fold_r2", []) for n in nomes]
             bp2 = axs[1].boxplot(
                 [d for d in data_r2 if d],
-                labels=[n for n, d in zip(nomes, data_r2) if d],
+                tick_labels=[n for n, d in zip(nomes, data_r2) if d],
                 patch_artist=True, widths=0.55,
                 medianprops=dict(color="#FFD600", linewidth=2.5),
                 whiskerprops=dict(color=gc, linewidth=1.2),

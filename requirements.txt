@@ -1,12 +1,17 @@
-flask>=3.0.0
-flask-cors>=4.0.0
+# Servidor web
+flask>=3.0,<4
+flask-cors>=4.0
+gunicorn>=21.2
+
+# Dados e modelos
 pandas==2.3.3
 numpy==2.4.3
 scikit-learn==1.8.0
-matplotlib>=3.7.0
-seaborn>=0.12.0
 scipy==1.17.1
-statsmodels>=0.14.0
-openpyxl>=3.1.0
 xgboost==3.2.0
-gunicorn>=21.2.0
+statsmodels>=0.14    # Tukey HSD (utils/statistical_analysis.py)
+openpyxl>=3.1        # leitura de .xlsx no upload
+
+# Gráficos
+matplotlib>=3.9      # boxplot(tick_labels=...)
+seaborn>=0.13
