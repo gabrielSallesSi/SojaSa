@@ -180,9 +180,9 @@ O estado (dados carregados e modelos treinados) fica em memória, por isso o ser
 
 ## Como citar
 
-Os metadados de citação estão em [`CITATION.cff`](CITATION.cff); o GitHub mostra o botão **Cite this repository** a partir dele. Cada release é arquivada no Zenodo. DOI da versão 1.0.0: [10.5281/zenodo.24250637](https://doi.org/10.5281/zenodo.24250637). DOI de todas as versões (aponta sempre para a mais recente): [10.5281/zenodo.24250636](https://doi.org/10.5281/zenodo.24250636).
+Os metadados de citação estão em [`CITATION.cff`](CITATION.cff); o GitHub mostra o botão **Cite this repository** a partir dele. Cada release é arquivada no Zenodo. DOI da versão 1.0.1: [10.5281/zenodo.24251773](https://doi.org/10.5281/zenodo.24251773) (versão 1.0.0: [10.5281/zenodo.24250637](https://doi.org/10.5281/zenodo.24250637)). DOI de todas as versões (aponta sempre para a mais recente): [10.5281/zenodo.24250636](https://doi.org/10.5281/zenodo.24250636).
 
-> SILVEIRA, Gabriel Sá da. **SojaPredict GO: sistema computacional de apoio à decisão para previsão da produtividade da soja em Goiás**. Versão 1.0.0. Universidade Estadual de Goiás, 2026. Software. Disponível em: https://github.com/gabrielSallesSi/SojaSa. DOI: 10.5281/zenodo.24250637.
+> SILVEIRA, Gabriel Sá da. **SojaPredict GO: sistema computacional de apoio à decisão para previsão da produtividade da soja em Goiás**. Versão 1.0.1. Universidade Estadual de Goiás, 2026. Software. Disponível em: https://github.com/gabrielSallesSi/SojaSa. DOI: 10.5281/zenodo.24251773.
 
 ## Projeto
 
