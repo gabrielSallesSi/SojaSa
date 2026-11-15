@@ -15,8 +15,8 @@ from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
-DEFESA   = Path("J:/Desenvolvimento - Mestrado/Dissertação/VERSÕES PARA DEFESA")
-DISS_DIR = Path("J:/Desenvolvimento - Mestrado/projeto_final_V2/sojapredict-lp/dissertacao")
+DEFESA   = Path(os.environ.get("SOJA_DEFESA_DIR", "J:/Desenvolvimento - Mestrado/Dissertação/VERSÕES PARA DEFESA"))
+DISS_DIR = Path(os.environ.get("SOJA_DISS_DIR", "J:/Desenvolvimento - Mestrado/projeto_final_V2/sojapredict-lp/dissertacao"))
 
 MAIN       = DEFESA   / "Projeto_Gabriel_Desenvolvido.docx"
 CAP4       = DEFESA   / "Cap4_Resultados_Discussao.docx"

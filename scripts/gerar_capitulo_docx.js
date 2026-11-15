@@ -6,7 +6,7 @@
 // Adiciona caminho global de módulos npm
 require("module").Module._initPaths && require("module").Module._initPaths();
 try { require("docx"); } catch(e) {
-  require("module").Module.globalPaths.push("C:/Users/gabri/AppData/Roaming/npm/node_modules");
+  require("module").Module.globalPaths.push(require("child_process").execSync("npm root -g").toString().trim());
 }
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,

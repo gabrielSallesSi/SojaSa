@@ -16,7 +16,7 @@ from lxml import etree
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
-DEFESA = Path("J:/Desenvolvimento - Mestrado/Dissertação/VERSÕES PARA DEFESA")
+DEFESA = Path(os.environ.get("SOJA_DEFESA_DIR", "J:/Desenvolvimento - Mestrado/Dissertação/VERSÕES PARA DEFESA"))
 MAIN   = DEFESA / "Projeto_Gabriel_Desenvolvido.docx"
 CAP4   = DEFESA / "Cap4_Resultados_Discussao.docx"
 OUT    = DEFESA / "Dissertacao_Completa_Final.docx"

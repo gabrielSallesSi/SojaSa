@@ -1,11 +1,11 @@
 /**
  * Gera o capítulo "6. Conclusão" da dissertação SojaPredict GO.
  * ABNT NBR 14724:2011
- * Execução: NODE_PATH="C:/Users/gabri/AppData/Roaming/npm/node_modules" node scripts/gerar_conclusao.js
+ * Execução: NODE_PATH="$(npm root -g)" node scripts/gerar_conclusao.js
  */
 require("module").Module._initPaths && require("module").Module._initPaths();
 try { require("docx"); } catch(e) {
-  require("module").Module.globalPaths.push("C:/Users/gabri/AppData/Roaming/npm/node_modules");
+  require("module").Module.globalPaths.push(require("child_process").execSync("npm root -g").toString().trim());
 }
 const {
   Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel,
