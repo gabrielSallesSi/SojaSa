@@ -2,12 +2,13 @@ cff-version: 1.2.0
 message: "Se você usar este software, cite-o conforme os metadados abaixo."
 type: software
 title: "SojaPredict GO: sistema computacional de apoio à decisão para previsão da produtividade da soja em Goiás"
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-11-15"
 authors:
   - family-names: "Silveira"
     given-names: "Gabriel Sá da"
     affiliation: "Universidade Estadual de Goiás"
+    orcid: "https://orcid.org/0009-0007-4307-296X"
 license: MIT
 doi: "10.5281/zenodo.24250636"
 repository-code: "https://github.com/gabrielSallesSi/SojaSa"

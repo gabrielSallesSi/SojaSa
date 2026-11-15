@@ -5,7 +5,8 @@
   "creators": [
     {
       "name": "Silveira, Gabriel Sá da",
-      "affiliation": "Universidade Estadual de Goiás"
+      "affiliation": "Universidade Estadual de Goiás",
+      "orcid": "0009-0007-4307-296X"
     }
   ],
   "license": "MIT",
@@ -18,5 +19,5 @@
     "machine learning"
   ],
   "language": "por",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
