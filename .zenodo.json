@@ -1,0 +1,22 @@
+{
+  "title": "SojaPredict GO: sistema computacional de apoio à decisão para previsão da produtividade da soja em Goiás",
+  "upload_type": "software",
+  "description": "<p>Plataforma web em Flask que compara quatro modelos de aprendizado de máquina (regressão linear múltipla, Random Forest, XGBoost e rede neural MLP) na previsão da produtividade da soja em 55 municípios de Goiás, com 660 observações de 12 safras (2014 a 2025) e 14 variáveis climáticas e de balanço hídrico derivadas de dados públicos do INMET, IBGE e CONAB.</p><p>Inclui o dataset integrado, os scripts de coleta e integração, os resultados registrados na dissertação, um simulador de previsão e um painel analítico com testes estatísticos. Desenvolvido na dissertação de mestrado em Engenharia Agrícola da Universidade Estadual de Goiás.</p>",
+  "creators": [
+    {
+      "name": "Silveira, Gabriel Sá da",
+      "affiliation": "Universidade Estadual de Goiás"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "soja",
+    "aprendizado de máquina",
+    "Goiás",
+    "previsão de produtividade",
+    "soybean",
+    "machine learning"
+  ],
+  "language": "por",
+  "version": "1.0.0"
+}

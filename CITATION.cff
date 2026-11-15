@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Se você usar este software, cite-o conforme os metadados abaixo."
+type: software
+title: "SojaPredict GO: sistema computacional de apoio à decisão para previsão da produtividade da soja em Goiás"
+version: 1.0.0
+date-released: "2026-11-15"
+authors:
+  - family-names: "Silveira"
+    given-names: "Gabriel Sá da"
+    affiliation: "Universidade Estadual de Goiás"
+license: MIT
+repository-code: "https://github.com/gabrielSallesSi/SojaSa"
+abstract: >-
+  Plataforma web em Flask que compara quatro modelos de aprendizado de máquina
+  (regressão linear múltipla, Random Forest, XGBoost e rede neural MLP) na previsão
+  da produtividade da soja em 55 municípios de Goiás, com 660 observações de 12 safras
+  (2014 a 2025) e 14 variáveis climáticas e de balanço hídrico derivadas de dados
+  públicos do INMET, IBGE e CONAB. Desenvolvida na dissertação de mestrado em
+  Engenharia Agrícola da Universidade Estadual de Goiás.
+keywords:
+  - soja
+  - aprendizado de máquina
+  - Goiás
+  - previsão de produtividade
