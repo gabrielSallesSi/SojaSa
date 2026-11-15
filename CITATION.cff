@@ -9,6 +9,7 @@ authors:
     given-names: "Gabriel Sá da"
     affiliation: "Universidade Estadual de Goiás"
 license: MIT
+doi: "10.5281/zenodo.24250636"
 repository-code: "https://github.com/gabrielSallesSi/SojaSa"
 abstract: >-
   Plataforma web em Flask que compara quatro modelos de aprendizado de máquina

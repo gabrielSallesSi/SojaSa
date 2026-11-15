@@ -3,8 +3,7 @@
 **Sistema computacional de apoio à decisão para previsão da produtividade da soja em Goiás**
 
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-f4d96c.svg)](LICENSE)
-<!-- DOI: depois da release, troque XXXXXXX pelo número do Zenodo nas duas ocorrências da linha abaixo e remova este comentário. -->
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24250636.svg)](https://doi.org/10.5281/zenodo.24250636)
 
 > **English summary.** SojaPredict GO is a Flask web platform, developed for a master's dissertation in Agricultural Engineering at the State University of Goiás (UEG, Brazil), that compares four machine learning models (multiple linear regression, Random Forest, XGBoost and an MLP neural network) for predicting soybean yield in 55 municipalities of Goiás. The integrated dataset has 660 municipality-season observations from 12 seasons (2014 to 2025) and 14 climate and water-balance predictors built from public INMET, IBGE and CONAB data. In the dissertation results, Random Forest achieved the best test R² (0.562). The app includes a live yield simulator and an analytics panel with training, charts, statistical tests and CSV export. Code under the MIT license; see [How to cite](#como-citar).
 
@@ -181,9 +180,9 @@ O estado (dados carregados e modelos treinados) fica em memória, por isso o ser
 
 ## Como citar
 
-Os metadados de citação estão em [`CITATION.cff`](CITATION.cff); o GitHub mostra o botão **Cite this repository** a partir dele. Cada release é arquivada no Zenodo com DOI.
+Os metadados de citação estão em [`CITATION.cff`](CITATION.cff); o GitHub mostra o botão **Cite this repository** a partir dele. Cada release é arquivada no Zenodo. DOI da versão 1.0.0: [10.5281/zenodo.24250637](https://doi.org/10.5281/zenodo.24250637). DOI de todas as versões (aponta sempre para a mais recente): [10.5281/zenodo.24250636](https://doi.org/10.5281/zenodo.24250636).
 
-> SILVEIRA, Gabriel Sá da. **SojaPredict GO: sistema computacional de apoio à decisão para previsão da produtividade da soja em Goiás**. Versão 1.0.0. Universidade Estadual de Goiás, 2026. Software. Disponível em: https://github.com/gabrielSallesSi/SojaSa. DOI: 10.5281/zenodo.XXXXXXX.
+> SILVEIRA, Gabriel Sá da. **SojaPredict GO: sistema computacional de apoio à decisão para previsão da produtividade da soja em Goiás**. Versão 1.0.0. Universidade Estadual de Goiás, 2026. Software. Disponível em: https://github.com/gabrielSallesSi/SojaSa. DOI: 10.5281/zenodo.24250637.
 
 ## Projeto
 
