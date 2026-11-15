@@ -1,120 +1,207 @@
 /* SojaPredict GO: interações da página
-   Entradas ao rolar, contadores, chaves dos modelos, abas das fontes e acordeão do método.
+   Efeitos inspirados em React Bits (BlurText, CountUp, Spotlight, Magnet),
+   21st.dev (navbar, abas segmentadas) e Uiverse (botão de copiar), em JS puro.
    Autor: Gabriel Sá da Silveira, UEG Eng. Agrícola 2025/2026 */
 
 (function () {
   const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fino = window.matchMedia("(pointer: fine)").matches;
+  const THEME_KEY = "sojapredict-theme";
 
-  /* Contador animado */
+  /* Tema claro / escuro */
+  function aplicarTema(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "dark" ? "#09090b" : "#fafafa");
+  }
+  function iniciarTema() {
+    const btn = document.getElementById("theme-toggle");
+    btn?.addEventListener("click", () => {
+      const atual = document.documentElement.getAttribute("data-theme");
+      aplicarTema(atual === "dark" ? "light" : "dark");
+    });
+  }
+
+  /* BlurText: palavra por palavra */
+  function iniciarBlurText() {
+    document.querySelectorAll("[data-blur]").forEach(el => {
+      let i = 0;
+      const partir = node => {
+        [...node.childNodes].forEach(n => {
+          if (n.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach(p => {
+              if (!p) return;
+              if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+              const s = document.createElement("span");
+              s.className = "w";
+              s.textContent = p;
+              s.style.animationDelay = (120 + i++ * 70) + "ms";
+              frag.appendChild(s);
+            });
+            n.replaceWith(frag);
+          } else if (n.nodeType === 1) {
+            if (n.classList.contains("grad")) {
+              // mantém o gradiente contínuo: anima o bloco inteiro
+              n.classList.add("w");
+              n.style.animationDelay = (120 + i++ * 70) + "ms";
+              i += 2;
+            } else partir(n);
+          }
+        });
+      };
+      partir(el);
+    });
+  }
+
+  /* CountUp */
   function contar(el) {
     const alvo = +el.dataset.to;
     if (reduz || !alvo) { el.textContent = alvo.toLocaleString("pt-BR"); return; }
-    const dur = 1400;
-    let t0 = null;
-    function passo(ts) {
+    const dur = 1600; let t0 = null;
+    const passo = ts => {
       if (!t0) t0 = ts;
       const p = Math.min((ts - t0) / dur, 1);
-      el.textContent = Math.round((1 - Math.pow(1 - p, 3)) * alvo).toLocaleString("pt-BR");
+      el.textContent = Math.round((1 - Math.pow(1 - p, 4)) * alvo).toLocaleString("pt-BR");
       if (p < 1) requestAnimationFrame(passo);
-    }
+    };
+    el.textContent = "0";
     requestAnimationFrame(passo);
   }
 
-  /* Entradas escalonadas: cada parte da seção entra com 70 ms de atraso */
-  function iniciarEntradas() {
-    const els = document.querySelectorAll(".rise, .shutter");
+  /* Entrada ao rolar, com escalonamento entre irmãos */
+  function iniciarReveal() {
+    document.querySelectorAll(".year-bars span").forEach((s, i) => s.style.setProperty("--i", i));
+    const els = document.querySelectorAll(".reveal, .timeline li, .region");
     if (!("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("in")); return; }
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
         if (!en.isIntersecting) return;
         const el = en.target;
-        const irmaos = [...el.parentElement.querySelectorAll(":scope > .rise")];
-        const i = Math.max(irmaos.indexOf(el), 0);
-        el.style.transitionDelay = (i * 70) + "ms";
+        const irmaos = [...el.parentElement.children].filter(c => c.classList.contains("reveal"));
+        const idx = Math.max(irmaos.indexOf(el), 0);
+        el.style.transitionDelay = Math.min(idx * 80, 400) + "ms";
         el.classList.add("in");
         el.querySelectorAll(".count").forEach(contar);
+        setTimeout(() => { el.style.transitionDelay = ""; }, 1300);
         io.unobserve(el);
       });
-    }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
     els.forEach(e => io.observe(e));
   }
 
-  /* Chaves dos modelos */
-  function iniciarChaves() {
-    document.querySelectorAll("[data-band]").forEach(band => {
-      const sw = band.querySelector(".switch");
-      if (!sw) return;
-      const alternar = () => {
-        const on = sw.getAttribute("aria-checked") !== "true";
-        sw.setAttribute("aria-checked", String(on));
-        band.classList.toggle("is-on", on);
-      };
-      sw.addEventListener("click", e => { e.stopPropagation(); alternar(); });
-      band.querySelector(".band-text")?.addEventListener("click", alternar);
-    });
-  }
-
-  /* Abas das fontes de dados (conteúdo fiel ao dataset e aos scripts) */
-  const FONTES = {
-    inmet: {
-      titulo: "Clima de oito estações",
-      texto: "Normais climatológicas INMET 1991-2020 com anomalias anuais. Cada município é associado à estação automática mais próxima entre oito estações de Goiás (A001, A002, A041, A043, A044, A045, A046 e A048).",
-    },
-    ibge: {
-      titulo: "Produção Agrícola Municipal",
-      texto: "IBGE/SIDRA, tabela 1612, rendimento médio da soja em kg/ha. Os scripts de coleta consultam a API do SIDRA para os municípios produtores de Goiás.",
-    },
-    conab: {
-      titulo: "Levantamentos de safra",
-      texto: "Série histórica estadual da CONAB, de 2013/14 a 2024/25, com área plantada, produção e produtividade. Base da produtividade, ajustada por fator regional da SEAPA/GO.",
-    },
-  };
-  function iniciarAbas() {
-    const tabs = [...document.querySelectorAll("[data-fonte]")];
-    const painel = document.getElementById("fonte-panel");
-    const tit = document.querySelector("[data-fonte-title]");
-    const desc = document.querySelector("[data-fonte-desc]");
-    if (!tabs.length || !painel) return;
-    function ativar(tab, foco) {
-      tabs.forEach(t => { t.setAttribute("aria-selected", "false"); t.tabIndex = -1; });
-      tab.setAttribute("aria-selected", "true"); tab.tabIndex = 0;
-      if (foco) tab.focus();
-      painel.setAttribute("aria-labelledby", tab.id);
-      const f = FONTES[tab.dataset.fonte];
-      painel.classList.add("is-swapping");
-      setTimeout(() => { tit.textContent = f.titulo; desc.textContent = f.texto; painel.classList.remove("is-swapping"); }, reduz ? 0 : 200);
-    }
-    tabs.forEach((t, i) => {
-      t.addEventListener("click", () => ativar(t));
-      t.addEventListener("keydown", e => {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        const n = (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-        ativar(tabs[n], true);
+  /* Spotlight nos cartões */
+  function iniciarSpotlight() {
+    if (!fino) return;
+    document.querySelectorAll(".spotlight").forEach(card => {
+      card.addEventListener("pointermove", e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
       });
     });
   }
 
-  /* Acordeão do método */
-  function iniciarAcordeao() {
-    const acc = document.querySelector("[data-accordion]");
-    if (!acc) return;
-    const etapas = [...acc.querySelectorAll(".stage")];
-    etapas.forEach(st => {
-      const btn = st.querySelector(".stage-name");
-      const abrir = () => {
-        etapas.forEach(o => { o.classList.remove("is-open"); o.querySelector(".stage-name").setAttribute("aria-expanded", "false"); });
-        st.classList.add("is-open");
-        btn.setAttribute("aria-expanded", "true");
-      };
-      btn.addEventListener("click", abrir);
-      st.addEventListener("click", e => { if (!st.classList.contains("is-open") && e.target === st) abrir(); });
+  /* Botão magnético */
+  function iniciarMagnet() {
+    if (!fino || reduz) return;
+    document.querySelectorAll(".magnet").forEach(b => {
+      b.addEventListener("pointermove", e => {
+        const r = b.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * 0.18;
+        const y = (e.clientY - r.top - r.height / 2) * 0.28;
+        b.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      b.addEventListener("pointerleave", () => { b.style.transform = ""; });
     });
   }
 
+  /* Navbar: sombra ao rolar e menu do celular */
+  function iniciarNav() {
+    const nav = document.querySelector(".nav");
+    const onScroll = () => nav?.classList.toggle("scrolled", window.scrollY > 12);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    const burger = document.getElementById("nav-burger");
+    const menu = document.getElementById("nav-mobile");
+    if (!burger || !menu) return;
+    const fechar = () => { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); };
+    burger.addEventListener("click", () => {
+      const aberto = menu.classList.toggle("open");
+      burger.setAttribute("aria-expanded", String(aberto));
+    });
+    menu.querySelectorAll("a").forEach(a => a.addEventListener("click", fechar));
+    document.addEventListener("click", e => { if (!nav.contains(e.target)) fechar(); });
+  }
+
+  /* Abas segmentadas: teste x validação cruzada */
+  function iniciarAbasModelos() {
+    const seg = document.querySelector(".seg");
+    if (!seg) return;
+    const tabs = [...seg.querySelectorAll("button")];
+    const thumb = seg.querySelector(".seg-thumb");
+    const mover = t => {
+      thumb.style.width = t.offsetWidth + "px";
+      thumb.style.transform = `translateX(${t.offsetLeft}px)`;
+    };
+    const ativar = t => {
+      tabs.forEach(x => x.setAttribute("aria-selected", String(x === t)));
+      mover(t);
+      const m = t.dataset.metric;
+      document.querySelectorAll(".model").forEach(card => {
+        card.classList.add("swap");
+        setTimeout(() => {
+          card.querySelector('[data-k="r2"]').textContent = card.dataset[m + "R2"];
+          card.querySelector('[data-k="rmse"]').textContent = card.dataset[m + "Rmse"];
+          card.querySelector('[data-k="extra"]').textContent = card.dataset[m + "Extra"];
+          card.classList.remove("swap");
+        }, reduz ? 0 : 180);
+      });
+    };
+    tabs.forEach(t => t.addEventListener("click", () => ativar(t)));
+    requestAnimationFrame(() => mover(tabs.find(t => t.getAttribute("aria-selected") === "true") || tabs[0]));
+    window.addEventListener("resize", () => mover(tabs.find(t => t.getAttribute("aria-selected") === "true")));
+    document.fonts?.ready.then(() => mover(tabs.find(t => t.getAttribute("aria-selected") === "true")));
+  }
+
+  /* Copiar a referência */
+  function iniciarCopiar() {
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const alvo = document.querySelector(btn.dataset.copy);
+        const label = btn.querySelector(".copy-label");
+        try {
+          await navigator.clipboard.writeText(alvo.innerText.trim());
+          btn.classList.add("done"); if (label) label.textContent = "Copiado";
+        } catch (e) {
+          if (label) label.textContent = "Selecione e copie";
+        }
+        setTimeout(() => { btn.classList.remove("done"); if (label) label.textContent = "Copiar"; }, 2000);
+      });
+    });
+  }
+
+  /* Preenchimento dos sliders */
+  function iniciarSliders() {
+    document.querySelectorAll(".range input").forEach(inp => {
+      const pintar = () => {
+        const p = (inp.value - inp.min) / (inp.max - inp.min) * 100;
+        inp.style.setProperty("--p", p + "%");
+      };
+      inp.addEventListener("input", pintar);
+      pintar();
+    });
+  }
+
+  iniciarBlurText();
   document.addEventListener("DOMContentLoaded", () => {
-    iniciarEntradas();
-    iniciarChaves();
-    iniciarAbas();
-    iniciarAcordeao();
+    iniciarTema();
+    iniciarReveal();
+    iniciarSpotlight();
+    iniciarMagnet();
+    iniciarNav();
+    iniciarAbasModelos();
+    iniciarCopiar();
+    iniciarSliders();
   });
 })();

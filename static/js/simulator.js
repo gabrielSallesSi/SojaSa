@@ -27,7 +27,7 @@ function simDerivadas() {
   const ia  = pet > 0 ? p / pet : 0;
 
   document.getElementById("d-amp").textContent = fmt(amp, 1) + " °C";
-  document.getElementById("d-pet").textContent = fmt(pet);
+  document.getElementById("d-pet").textContent = fmt(pet) + " mm";
   document.getElementById("d-ia").textContent  = fmt(ia, 3);
   return { tm, tx, tn, p, u };
 }
@@ -60,8 +60,10 @@ async function simPrever() {
     };
     Object.entries(mapa).forEach(([nome, id]) => {
       const el = document.getElementById(id);
+      const bar = document.getElementById(id.replace("r-", "b-"));
       const v = data.previsoes[nome];
       if (el) el.textContent = v && v.kg_ha ? fmt(v.kg_ha) + " kg/ha" : "-";
+      if (bar) bar.style.width = v && v.kg_ha ? (Math.min(Math.max((v.kg_ha - 2000) / 3000, 0), 1) * 100).toFixed(1) + "%" : "0";
     });
 
     document.getElementById("media-display").textContent = fmt(data.media_kg_ha) + " kg/ha";

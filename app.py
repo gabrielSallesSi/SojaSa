@@ -110,10 +110,10 @@ STATE = {
 
 # ── Helpers ────────────────────────────────────────────────
 CORES = {
-    "Regressão Linear Múltipla": "#3B9EFF",
-    "Random Forest":             "#2DBF5A",
-    "XGBoost":                   "#FFD600",
-    "Rede Neural (MLP)":         "#9B51E0",
+    "Regressão Linear Múltipla": "#71717A",
+    "Random Forest":             "#10B981",
+    "XGBoost":                   "#84CC16",
+    "Rede Neural (MLP)":         "#F59E0B",
 }
 LABELS_IMP = {
     "temp_media_anual_C":         "Temp. média (°C)",
@@ -156,10 +156,10 @@ def safe_json(obj):
     return obj
 
 def fig_base(w=9, h=4.5, n=1, dark=False):
-    bg  = "#1A4429" if dark else "#FFFFFF"
-    bg2 = "#1A4429" if dark else "#F8FCF8"
-    tc  = "#F4EFD8" if dark else "#1C2B1C"
-    gc  = "#3C6A48" if dark else "#D0EDD8"
+    bg  = "#111113" if dark else "#FFFFFF"
+    bg2 = "#111113" if dark else "#FFFFFF"
+    tc  = "#D4D4D8" if dark else "#3F3F46"
+    gc  = "#27272A" if dark else "#E4E4E7"
     fig, axes = plt.subplots(1, n, figsize=(w, h))
     fig.patch.set_facecolor(bg)
     axs = [axes] if n == 1 else list(axes)
@@ -681,7 +681,7 @@ def vif_endpoint():
 @app.route("/api/grafico/<tipo>")
 def grafico(tipo):
     dark = request.args.get("dark", "0") == "1"
-    bg   = "#1A4429" if dark else "#FFFFFF"
+    bg   = "#111113" if dark else "#FFFFFF"
 
     try:
         # ── distribuição ─────────────────────────────────
@@ -691,12 +691,12 @@ def grafico(tipo):
             df = STATE["df"]
             fig, ax, tc, gc = fig_base(8, 4.5, dark=dark)
             ax.hist(df["produtividade_kg_ha"].dropna(), bins=28,
-                    color="#2DBF5A", alpha=0.82, edgecolor=bg, linewidth=0.6)
+                    color="#10B981", alpha=0.82, edgecolor=bg, linewidth=0.6)
             ax.axvline(df["produtividade_kg_ha"].mean(),
-                       color="#FFD600", ls="--", lw=2.2,
+                       color="#F59E0B", ls="--", lw=2.2,
                        label=f"Média: {df['produtividade_kg_ha'].mean():,.0f} kg/ha")
             ax.axvline(df["produtividade_kg_ha"].median(),
-                       color="#3B9EFF", ls=":", lw=2.2,
+                       color="#0EA5E9", ls=":", lw=2.2,
                        label=f"Mediana: {df['produtividade_kg_ha'].median():,.0f} kg/ha")
             ax.legend(facecolor=bg, edgecolor=gc, labelcolor=tc, fontsize=9)
             style_ax(ax, "Distribuição da Produtividade", "Produtividade (kg/ha)", "Frequência", tc, gc)
@@ -712,7 +712,7 @@ def grafico(tipo):
                 return err("Coluna precipitacao_total_mm não encontrada.")
             fig, ax, tc, gc = fig_base(8, 4.5, dark=dark)
             sc = ax.scatter(df["precipitacao_total_mm"], df["produtividade_kg_ha"],
-                            c=df["ano"] if "ano" in df.columns else "#2DBF5A",
+                            c=df["ano"] if "ano" in df.columns else "#10B981",
                             cmap="Greens", alpha=0.6, s=32, edgecolors="white", linewidths=0.4)
             if "ano" in df.columns:
                 cbar = plt.colorbar(sc, ax=ax)
@@ -732,9 +732,9 @@ def grafico(tipo):
             regioes = sorted(df["regiao"].unique())
             fig, ax, tc, gc = fig_base(10, 4.5, dark=dark)
             data_b = [df[df["regiao"]==r]["produtividade_kg_ha"].dropna().values for r in regioes]
-            cores_b = ["#1A8C3E","#2DBF5A","#3B9EFF","#9B51E0","#FFD600"]
+            cores_b = ["#059669","#84CC16","#0EA5E9","#F59E0B","#A1A1AA"]
             bp = ax.boxplot(data_b, tick_labels=regioes, patch_artist=True, widths=0.5,
-                            medianprops=dict(color="#FF6B2B",linewidth=2.5),
+                            medianprops=dict(color="#EF4444",linewidth=2.5),
                             whiskerprops=dict(color=gc,linewidth=1.2),
                             capprops=dict(color=gc,linewidth=1.2),
                             flierprops=dict(marker="o",markerfacecolor=gc,markersize=3.5,alpha=0.5))
@@ -763,9 +763,9 @@ def grafico(tipo):
             mask = np.triu(np.ones_like(df_corr, dtype=bool))
             lbls = [LABELS.get(v, v) for v in df_corr.columns]
             cmap = sns.diverging_palette(10, 145, s=85, l=40, as_cmap=True)
-            tc2  = "#F4EFD8" if dark else "#1C2B1C"
+            tc2  = "#D4D4D8" if dark else "#3F3F46"
             sns.heatmap(df_corr, annot=True, fmt=".2f", cmap=cmap, center=0, mask=mask, ax=ax,
-                        linewidths=0.6, linecolor="#3C6A48" if dark else "#D0EDD8",
+                        linewidths=0.6, linecolor="#27272A" if dark else "#E4E4E7",
                         xticklabels=lbls, yticklabels=lbls,
                         annot_kws={"size":9,"color":tc2,"weight":"600"},
                         cbar_kws={"shrink":0.8})
@@ -852,24 +852,24 @@ def grafico(tipo):
             yte = STATE["y_test"]
             r   = STATE["resultados"][nome_mod]
             res = yte - r["y_pred"]
-            cor = CORES.get(nome_mod, "#2DBF5A")
+            cor = CORES.get(nome_mod, "#10B981")
             fig, axes, tc, gc = fig_base(12, 4.5, 3, dark=dark)
             axs = list(axes)
             # Histograma
             axs[0].hist(res, bins=22, color=cor, alpha=0.8, edgecolor=bg, linewidth=0.5)
-            axs[0].axvline(0, color="#FFD600", lw=2, ls="--", alpha=0.85)
+            axs[0].axvline(0, color="#F59E0B", lw=2, ls="--", alpha=0.85)
             style_ax(axs[0], "Histograma dos Resíduos", "Resíduo (kg/ha)", "Frequência", tc, gc)
             # Q-Q
             from scipy import stats as spstats
             (osm, osr), (slope, intercept, _) = spstats.probplot(res, dist="norm")
             axs[1].scatter(osm, osr, color=cor, alpha=0.55, s=22, edgecolors="none")
-            axs[1].plot(osm, slope*np.array(osm)+intercept, color="#FFD600", lw=2.2, alpha=0.85)
+            axs[1].plot(osm, slope*np.array(osm)+intercept, color="#F59E0B", lw=2.2, alpha=0.85)
             style_ax(axs[1], "Q-Q Plot", "Quantis teóricos", "Quantis observados", tc, gc)
             # Resíduos vs Predito
             axs[2].scatter(r["y_pred"], res, color=cor, alpha=0.5, s=22, edgecolors="none")
-            axs[2].axhline(0, color="#FFD600", lw=1.8, ls="--", alpha=0.8)
-            axs[2].axhline(2*res.std(), color="#FF6B2B", lw=1, ls=":", alpha=0.5)
-            axs[2].axhline(-2*res.std(), color="#FF6B2B", lw=1, ls=":", alpha=0.5)
+            axs[2].axhline(0, color="#F59E0B", lw=1.8, ls="--", alpha=0.8)
+            axs[2].axhline(2*res.std(), color="#EF4444", lw=1, ls=":", alpha=0.5)
+            axs[2].axhline(-2*res.std(), color="#EF4444", lw=1, ls=":", alpha=0.5)
             style_ax(axs[2], "Resíduos × Predito", "Previsto (kg/ha)", "Resíduo", tc, gc)
             plt.tight_layout(pad=1.5)
             return jsonify({"ok": True, "imagem": fig_to_b64(fig)})
@@ -883,7 +883,7 @@ def grafico(tipo):
                 return err("Coluna 'ano' não encontrada.")
             fig, ax, tc, gc = fig_base(10, 4.5, dark=dark)
             if "regiao" in df.columns:
-                cores_reg = ["#1A8C3E","#3B9EFF","#FF6B2B","#9B51E0","#FFD600"]
+                cores_reg = ["#059669","#0EA5E9","#F59E0B","#84CC16","#A1A1AA"]
                 for i, reg in enumerate(sorted(df["regiao"].unique())):
                     med = df[df["regiao"]==reg].groupby("ano")["produtividade_kg_ha"].mean()
                     cor = cores_reg[i % len(cores_reg)]
@@ -893,11 +893,11 @@ def grafico(tipo):
                 ax.legend(facecolor=bg, edgecolor=gc, labelcolor=tc, fontsize=8.5, ncol=3)
             else:
                 med = df.groupby("ano")["produtividade_kg_ha"].mean()
-                ax.fill_between(med.index, med.values, alpha=0.15, color="#2DBF5A")
-                ax.plot(med.index, med.values, color="#2DBF5A", lw=2.5,
+                ax.fill_between(med.index, med.values, alpha=0.15, color="#10B981")
+                ax.plot(med.index, med.values, color="#10B981", lw=2.5,
                         marker="o", ms=6.5, markerfacecolor="white", markeredgewidth=2.5)
                 z = np.polyfit(med.index, med.values, 1)
-                ax.plot(med.index, np.poly1d(z)(med.index), "--", color="#FFD600",
+                ax.plot(med.index, np.poly1d(z)(med.index), "--", color="#F59E0B",
                         alpha=0.7, lw=1.8, label="Tendência")
                 ax.legend(facecolor=bg, edgecolor=gc, labelcolor=tc, fontsize=9)
             style_ax(ax, "Evolução Temporal da Produtividade", "Ano-safra", "Produtividade (kg/ha)", tc, gc)
@@ -923,7 +923,7 @@ def grafico(tipo):
                 [d for d in data_rmse if d],
                 tick_labels=[n for n, d in zip(nomes, data_rmse) if d],
                 patch_artist=True, widths=0.55,
-                medianprops=dict(color="#FFD600", linewidth=2.5),
+                medianprops=dict(color="#F59E0B", linewidth=2.5),
                 whiskerprops=dict(color=gc, linewidth=1.2),
                 capprops=dict(color=gc, linewidth=1.2),
                 flierprops=dict(marker="o", markerfacecolor=gc, markersize=3.5, alpha=0.5),
@@ -942,7 +942,7 @@ def grafico(tipo):
                 [d for d in data_r2 if d],
                 tick_labels=[n for n, d in zip(nomes, data_r2) if d],
                 patch_artist=True, widths=0.55,
-                medianprops=dict(color="#FFD600", linewidth=2.5),
+                medianprops=dict(color="#F59E0B", linewidth=2.5),
                 whiskerprops=dict(color=gc, linewidth=1.2),
                 capprops=dict(color=gc, linewidth=1.2),
                 flierprops=dict(marker="o", markerfacecolor=gc, markersize=3.5, alpha=0.5),

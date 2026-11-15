@@ -50,8 +50,20 @@ window.SP.ready = (async function bootstrapModelos() {
 
 /* ── Helpers ─────────────────────────────────────────────── */
 function isDark() {
-  return true;   // a página usa só a paleta verde-garrafa e dourado
+  return document.documentElement.getAttribute("data-theme") === "dark";
 }
+
+/* Regenera os gráficos já exibidos quando o tema muda */
+new MutationObserver(() => {
+  document.querySelectorAll("[id^='grafico-']").forEach(el => {
+    if (!el.querySelector("img")) return;
+    const tipo = el.id.replace("grafico-", "").replace("real-previsto", "real_previsto");
+    if (tipo === "residuos") {
+      const m = document.getElementById("sel-modelo-residuos")?.value || "";
+      carregarGrafico("residuos", el.id, "&modelo=" + encodeURIComponent(m));
+    } else carregarGrafico(tipo, el.id);
+  });
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 async function apiFetch(url, opts = {}) {
   const res = await fetch(API + url, opts);

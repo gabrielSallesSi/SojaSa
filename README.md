@@ -18,7 +18,7 @@
 - **Gera gráficos** (distribuição, dispersão, boxplot por região, correlação, métricas, validação cruzada por dobra, real e previsto, importância e resíduos).
 - **Exporta** dataset, métricas e previsões em CSV.
 
-A página inicial traz um simulador que consulta os modelos treinados no servidor a cada ajuste e um painel analítico completo, com layout adaptado a celular, tablet e desktop.
+A página inicial traz um simulador que consulta os modelos treinados no servidor a cada ajuste e um painel analítico completo, com tema claro e escuro e layout adaptado a celular, tablet e desktop.
 
 ## Modelos comparados
 
@@ -95,7 +95,7 @@ SojaSa/
 ├── results/                   Resultados registrados na dissertação
 ├── scripts/                   Coleta (IBGE, INMET, CONAB), figuras e geração da dissertação
 ├── templates/index.html       Página inicial, simulador e painel analítico
-├── static/                    CSS, JavaScript e imagens (com créditos em static/img/credits.json)
+├── static/                    CSS e JavaScript da página e do painel
 ├── tests/test_app.py          Testes com pytest
 ├── uploads/                   Arquivos enviados no painel (não versionados)
 ├── requirements.txt
@@ -199,10 +199,6 @@ Os metadados de citação estão em [`CITATION.cff`](CITATION.cff); o GitHub mos
 - Santos, V. B. (2020). Estimação e previsão de produtividade da soja por RNA. Dissertação, UNESP.
 - Sako, H. M. (2022). Modelos multivariados para estimativa da alta produtividade de soja. Dissertação, USP/ESALQ.
 
-## Créditos das imagens
-
-As fotos da página vêm do Wikimedia Commons: imagens de satélite de Chapadão do Céu e do Brasil Central (Coordenação-Geral de Observação da Terra/INPE, CC BY-SA 2.0), folhas de soja (H. Zell, CC BY-SA 3.0), vagem e colheita (United Soybean Board, CC BY 2.0). Detalhes e links em [`static/img/credits.json`](static/img/credits.json).
-
 ## Licença
 
-Código sob a [licença MIT](LICENSE). As imagens mantêm suas licenças originais.
+Código sob a [licença MIT](LICENSE).
