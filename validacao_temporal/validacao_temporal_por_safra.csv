@@ -1,0 +1,67 @@
+abordagem,safra,RMSE,vies,r_pearson
+Regressão Linear Múltipla (sem tendência),2020,340.689,-258.409,0.692
+Regressão Linear Múltipla (sem tendência),2021,404.399,-363.455,0.663
+Regressão Linear Múltipla (sem tendência),2022,305.732,-232.101,0.744
+Regressão Linear Múltipla (sem tendência),2023,597.071,-554.628,0.718
+Regressão Linear Múltipla (sem tendência),2024,341.864,-289.249,0.77
+Regressão Linear Múltipla (sem tendência),2025,658.282,-597.066,0.638
+Random Forest (sem tendência),2020,317.726,-252.318,0.785
+Random Forest (sem tendência),2021,274.638,-198.231,0.685
+Random Forest (sem tendência),2022,312.835,-248.445,0.763
+Random Forest (sem tendência),2023,581.964,-537.972,0.715
+Random Forest (sem tendência),2024,395.207,-302.51,0.617
+Random Forest (sem tendência),2025,641.705,-593.636,0.741
+XGBoost (sem tendência),2020,323.233,-255.031,0.762
+XGBoost (sem tendência),2021,310.868,-201.366,0.246
+XGBoost (sem tendência),2022,321.382,-251.942,0.736
+XGBoost (sem tendência),2023,581.272,-535.376,0.702
+XGBoost (sem tendência),2024,397.454,-280.031,0.624
+XGBoost (sem tendência),2025,654.666,-601.245,0.69
+Rede Neural (MLP) (sem tendência),2020,331.652,-266.739,0.779
+Rede Neural (MLP) (sem tendência),2021,423.423,-388.956,0.717
+Rede Neural (MLP) (sem tendência),2022,312.155,-242.538,0.744
+Rede Neural (MLP) (sem tendência),2023,566.817,-519.407,0.703
+Rede Neural (MLP) (sem tendência),2024,351.836,-287.344,0.727
+Rede Neural (MLP) (sem tendência),2025,675.706,-626.205,0.741
+Regressão Linear Múltipla (com tendência),2020,221.1,37.856,0.707
+Regressão Linear Múltipla (com tendência),2021,244.516,173.284,0.684
+Regressão Linear Múltipla (com tendência),2022,208.024,-48.89,0.731
+Regressão Linear Múltipla (com tendência),2023,362.392,-288.092,0.721
+Regressão Linear Múltipla (com tendência),2024,204.014,97.269,0.779
+Regressão Linear Múltipla (com tendência),2025,321.443,-177.726,0.672
+Random Forest (com tendência),2020,194.02,11.721,0.787
+Random Forest (com tendência),2021,344.17,285.957,0.74
+Random Forest (com tendência),2022,200.63,-80.538,0.784
+Random Forest (com tendência),2023,338.856,-262.332,0.741
+Random Forest (com tendência),2024,227.5,107.401,0.717
+Random Forest (com tendência),2025,335.942,-235.295,0.754
+XGBoost (com tendência),2020,183.723,14.093,0.808
+XGBoost (com tendência),2021,385.104,333.562,0.599
+XGBoost (com tendência),2022,207.7,-84.692,0.764
+XGBoost (com tendência),2023,341.4,-266.522,0.741
+XGBoost (com tendência),2024,257.108,129.922,0.663
+XGBoost (com tendência),2025,344.643,-251.671,0.76
+Rede Neural (MLP) (com tendência),2020,195.082,14.112,0.788
+Rede Neural (MLP) (com tendência),2021,188.312,73.801,0.692
+Rede Neural (MLP) (com tendência),2022,203.947,-87.373,0.779
+Rede Neural (MLP) (com tendência),2023,344.846,-274.417,0.754
+Rede Neural (MLP) (com tendência),2024,216.864,126.193,0.79
+Rede Neural (MLP) (com tendência),2025,361.585,-263.072,0.748
+Base: média histórica do município,2020,397.053,-371.306,0.898
+Base: média histórica do município,2021,333.014,309.556,0.869
+Base: média histórica do município,2022,426.335,-403.775,0.889
+Base: média histórica do município,2023,648.861,-626.947,0.855
+Base: média histórica do município,2024,288.839,-255.635,0.883
+Base: média histórica do município,2025,831.169,-815.377,0.923
+Base: tendência estadual,2020,315.96,-76.773,
+Base: tendência estadual,2021,719.003,679.068,
+Base: tendência estadual,2022,381.251,-242.725,
+Base: tendência estadual,2023,485.239,-367.094,
+Base: tendência estadual,2024,318.307,140.332,
+Base: tendência estadual,2025,553.016,-421.686,
+Base: tendência + efeito do município,2020,160.241,-76.773,0.898
+Base: tendência + efeito do município,2021,690.077,679.068,0.869
+Base: tendência + efeito do município,2022,278.644,-242.725,0.889
+Base: tendência + efeito do município,2023,403.38,-367.094,0.855
+Base: tendência + efeito do município,2024,194.351,140.332,0.883
+Base: tendência + efeito do município,2025,451.466,-421.686,0.923

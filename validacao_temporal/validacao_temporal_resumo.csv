@@ -1,0 +1,12 @@
+abordagem,R2,RMSE,MAE,MAPE,vies
+Regressão Linear Múltipla (sem tendência),0.067,461.84,390.064,10.774,-382.485
+Random Forest (sem tendência),0.139,443.64,366.183,9.95,-355.518
+XGBoost (sem tendência),0.104,452.556,373.123,10.185,-354.165
+Rede Neural (MLP) (sem tendência),0.06,463.388,393.315,10.911,-388.532
+Regressão Linear Múltipla (com tendência),0.688,267.152,207.614,5.907,-34.383
+Random Forest (com tendência),0.653,281.598,222.603,6.468,-28.848
+XGBoost (com tendência),0.616,296.264,234.425,6.852,-20.884
+Rede Neural (MLP) (com tendência),0.7,261.981,200.957,5.601,-68.459
+Base: média histórica do município,-0.2,523.705,464.031,12.867,-360.581
+Base: tendência estadual,-0.024,483.865,394.426,11.621,-48.146
+Base: tendência + efeito do município,0.282,404.935,333.94,9.919,-48.146
